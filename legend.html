@@ -139,6 +139,10 @@
             --color-m-red: #e30613;
         }
         
+        html {
+            overflow-x: hidden;
+        }
+        
         body {
             background-color: #000000;
             color: #e5e2e3;
@@ -253,9 +257,12 @@
 </head>
 <body class="bg-[#000000] selection:bg-[#0066b1] selection:text-white">
 
-    <!-- Glowing Background Orbs -->
-    <div class="glow-orb w-[600px] h-[300px] bg-gradient-to-r from-blue-600 to-red-600 top-1/4 left-1/3"></div>
-    <div class="glow-orb w-[400px] h-[400px] bg-blue-500 top-2/3 right-10"></div>
+    <!-- Glowing Background Orbs Wrapper -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none z-0" style="max-width: 100vw;">
+        <!-- Glowing Background Orbs -->
+        <div class="glow-orb w-[600px] h-[300px] bg-gradient-to-r from-blue-600 to-red-600 top-1/4 left-1/3"></div>
+        <div class="glow-orb w-[400px] h-[400px] bg-blue-500 top-2/3 right-10"></div>
+    </div>
 
     <!-- Top Navigation Bar -->
     <nav class="fixed top-0 w-full bg-black/30 backdrop-blur-xl border-b border-white/10 z-50 flex justify-between items-center px-3 md:px-16 h-20 transition-all duration-500" id="navbar">
