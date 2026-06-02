@@ -1,5 +1,6 @@
 # Dependency files
 openh264-1.8.0-win64.dll
+node_modules/
 
 # OS files
 .DS_Store
