@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>M HERITAGE | The Evolution of Performance</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        :root {
+            --font-headline: 'Metropolis', 'Hanken Grotesk', sans-serif;
+            --font-body: 'Hanken Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        .font-headline-md, .font-headline-lg, .font-display-xl { font-family: var(--font-headline); }
+        .font-body-md, .font-body-lg { font-family: var(--font-body); }
+        .font-label-sm { font-family: var(--font-mono); }
+
+        body {
+            background-color: #000000;
+            color: #e5e2e3;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphic Cards & Shimmer */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-panel::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.05) 45%,
+                rgba(255, 255, 255, 0.1) 50%,
+                rgba(255, 255, 255, 0.05) 55%,
+                transparent 100%
+            );
+            transform: rotate(45deg);
+            animation: shimmer 6s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translate(-30%, -30%) rotate(45deg); }
+            100% { transform: translate(30%, 30%) rotate(45deg); }
+        }
+
+        /* Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes pulse-blue {
+            0% { box-shadow: 0 0 0 0 rgba(0, 102, 177, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(0, 102, 177, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 102, 177, 0); }
+        }
+
+        .btn-pulse {
+            animation: pulse-blue 3s infinite;
+        }
+
+        /* Parallax & Snap */
+        .snap-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        .scroll-section {
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            scroll-snap-align: start;
+            overflow: hidden;
+        }
+
+        .parallax-bg {
+            position: absolute;
+            inset: -10% -5%;
+            width: 110%;
+            height: 120%;
+            object-fit: cover;
+            will-change: transform;
+            transition: transform 0.1s linear;
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            .reveal, .parallax-bg, .glass-panel::after, .btn-pulse {
+                animation: none !important;
+                transition: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+            .snap-container {
+                scroll-behavior: auto;
+            }
+        }
+
+        .vertical-rl { writing-mode: vertical-rl; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-tertiary-fixed-variant": "#454749",
+                      "surface": "#131314",
+                      "inverse-on-surface": "#313031",
+                      "outline-variant": "#414751",
+                      "surface-container-low": "#1c1b1c",
+                      "surface-tint": "#a1c9ff",
+                      "tertiary-fixed": "#e2e2e4",
+                      "inverse-primary": "#0060a8",
+                      "secondary-container": "#46464b",
+                      "surface-variant": "#353436",
+                      "on-primary-container": "#d0e3ff",
+                      "on-primary-fixed-variant": "#004880",
+                      "on-tertiary-container": "#e1e1e3",
+                      "on-tertiary": "#2f3132",
+                      "on-primary": "#00325a",
+                      "on-secondary-fixed": "#1a1b1f",
+                      "on-tertiary-fixed": "#1a1c1d",
+                      "tertiary-container": "#636466",
+                      "outline": "#8b919c",
+                      "on-surface-variant": "#c1c7d3",
+                      "tertiary-fixed-dim": "#c6c6c8",
+                      "tertiary": "#c6c6c8",
+                      "secondary-fixed": "#e3e2e7",
+                      "primary-container": "#0066b1",
+                      "surface-bright": "#3a393a",
+                      "on-secondary": "#2f3034",
+                      "surface-container-lowest": "#0e0e0f",
+                      "on-surface": "#e5e2e3",
+                      "primary-fixed-dim": "#a1c9ff",
+                      "primary": "#a1c9ff",
+                      "inverse-surface": "#e5e2e3",
+                      "on-secondary-container": "#b5b4ba",
+                      "error-container": "#93000a",
+                      "secondary-fixed-dim": "#c6c6cb",
+                      "on-background": "#e5e2e3",
+                      "surface-container": "#201f20",
+                      "surface-dim": "#131314",
+                      "surface-container-highest": "#353436",
+                      "on-secondary-fixed-variant": "#46464b",
+                      "on-primary-fixed": "#001c38",
+                      "primary-fixed": "#d2e4ff",
+                      "on-error-container": "#ffdad6",
+                      "background": "#131314",
+                      "secondary": "#c6c6cb",
+                      "error": "#ffb4ab",
+                      "on-error": "#690005",
+                      "surface-container-high": "#2a2a2b"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "safe-margin": "64px",
+                      "gutter": "24px",
+                      "section-gap": "160px",
+                      "stack-sm": "8px",
+                      "stack-md": "16px",
+                      "stack-lg": "32px"
+              },
+              "fontFamily": {
+                      "headline-md": ["metropolis"],
+                      "body-md": ["hankenGrotesk"],
+                      "display-xl": ["metropolis"],
+                      "headline-lg": ["metropolis"],
+                      "label-sm": ["jetbrainsMono"],
+                      "body-lg": ["hankenGrotesk"],
+                      "display-xl-mobile": ["metropolis"]
+              },
+              "fontSize": {
+                      "headline-md": ["32px", {"lineHeight": "40px", "letterSpacing": "0.03em", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "display-xl": ["80px", {"lineHeight": "96px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                      "body-lg": ["20px", {"lineHeight": "32px", "fontWeight": "400"}],
+                      "display-xl-mobile": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.01em", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="dark bg-background text-on-surface">
+<nav class="fixed top-0 w-full bg-surface/15 backdrop-blur-xl flex justify-between items-center px-safe-margin h-20 w-full z-50 border-b border-white/10 transition-all duration-500">
+<div class="font-headline-md text-headline-md tracking-tighter text-on-surface">M HERITAGE</div>
+<div class="hidden md:flex gap-gutter items-center">
+<a class="font-label-sm text-label-sm text-primary border-b-2 border-primary pb-1 transition-colors duration-300" href="#">Heritage</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant/70 hover:text-primary transition-colors duration-300" href="#generations">Generations</a>
+</div>
+<button class="bg-primary text-on-primary px-stack-lg py-2 rounded-lg font-label-sm uppercase tracking-widest hover:brightness-110 transition-all btn-pulse">
+        Experience
+    </button>
+</nav>
+<!-- Sticky Side Nav -->
+<aside class="fixed right-8 top-1/2 -translate-y-1/2 flex flex-col gap-stack-md items-center z-40 hidden md:flex">
+<div class="flex flex-col items-center gap-2 mb-4">
+<span class="font-label-sm text-label-sm text-on-surface tracking-widest vertical-rl uppercase rotate-180 opacity-50">GENERATIONS</span>
+<div class="w-px h-12 bg-white/20"></div>
+</div>
+<div class="flex flex-col gap-stack-md items-center" id="side-nav-links">
+<a class="group relative flex items-center justify-center" data-nav-target="hero" href="#hero">
+<span class="absolute right-full mr-4 opacity-0 group-hover:opacity-100 font-label-sm text-primary transition-all">START</span>
+<span class="material-symbols-outlined text-primary scale-125 transition-all">fiber_manual_record</span>
+</a>
+<a class="group relative flex items-center justify-center" data-nav-target="e30" href="#e30">
+<span class="absolute right-full mr-4 opacity-0 group-hover:opacity-100 font-label-sm text-on-surface-variant transition-all">E30</span>
+<span class="material-symbols-outlined text-on-surface-variant/30 hover:text-on-surface transition-all">fiber_manual_record</span>
+</a>
+<a class="group relative flex items-center justify-center" data-nav-target="e36" href="#e36">
+<span class="absolute right-full mr-4 opacity-0 group-hover:opacity-100 font-label-sm text-on-surface-variant transition-all">E36</span>
+<span class="material-symbols-outlined text-on-surface-variant/30 hover:text-on-surface transition-all">fiber_manual_record</span>
+</a>
+<a class="group relative flex items-center justify-center" data-nav-target="e46" href="#e46">
+<span class="absolute right-full mr-4 opacity-0 group-hover:opacity-100 font-label-sm text-on-surface-variant transition-all">E46</span>
+<span class="material-symbols-outlined text-on-surface-variant/30 hover:text-on-surface transition-all">fiber_manual_record</span>
+</a>
+<a class="group relative flex items-center justify-center" data-nav-target="e92" href="#e92">
+<span class="absolute right-full mr-4 opacity-0 group-hover:opacity-100 font-label-sm text-on-surface-variant transition-all">E92</span>
+<span class="material-symbols-outlined text-on-surface-variant/30 hover:text-on-surface transition-all">fiber_manual_record</span>
+</a>
+<a class="group relative flex items-center justify-center" data-nav-target="f80" href="#f80">
+<span class="absolute right-full mr-4 opacity-0 group-hover:opacity-100 font-label-sm text-on-surface-variant transition-all">F80</span>
+<span class="material-symbols-outlined text-on-surface-variant/30 hover:text-on-surface transition-all">fiber_manual_record</span>
+</a>
+<a class="group relative flex items-center justify-center" data-nav-target="g80" href="#g80">
+<span class="absolute right-full mr-4 opacity-0 group-hover:opacity-100 font-label-sm text-on-surface-variant transition-all">G80</span>
+<span class="material-symbols-outlined text-on-surface-variant/30 hover:text-on-surface transition-all">fiber_manual_record</span>
+</a>
+</div>
+</aside>
+<main class="snap-container">
+<!-- Hero Section -->
+<section class="scroll-section" id="hero">
+<div class="absolute inset-0 z-0 bg-black">
+<img alt="Intro Car Image" class="parallax-bg opacity-60" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgrqPWiAt9JQ3v7T6tvKN9ChePz21D4u9ScW7EahSzR0GUKzZkGridt5nNOFrY9TTq1gApu_dBihCmZMQUO7dm-BTmBBjwTtm_1OokWy9tz0s8sCd-s0eJTShSNqxPeWHCji-oFPxN1p_nL3OVb0VMCuPZry8teA08SuVFWDLURBxlKSS73OeMq6r2omd3uXTvXAPznq1rGR13KbJamsrxtjUHLWf0c4qeaG6SR1NyurTmkzSELxe6UMzHhG64ighjuOTwmnPc2jk"/>
+<div class="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black"></div>
+</div>
+<div class="relative z-10 space-y-stack-md max-w-4xl text-center px-safe-margin reveal">
+<p class="font-label-sm text-label-sm tracking-[0.4em] uppercase text-primary">M Heritage Division</p>
+<h1 class="font-display-xl text-display-xl-mobile md:text-display-xl uppercase leading-none">M3: THE EVOLUTION OF PERFORMANCE</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant/80 max-w-2xl mx-auto">From a homologation special to a global icon. Explore four decades of engineering mastery.</p>
+</div>
+<div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant/50">Explore Generations</span>
+<div class="w-px h-16 bg-gradient-to-b from-primary to-transparent animate-pulse"></div>
+</div>
+</section>
+<!-- E30 Section -->
+<section class="scroll-section" id="e30">
+<div class="absolute inset-0 z-0">
+<img alt="E30 M3" class="parallax-bg grayscale-[0.5] hover:grayscale-0 transition-all duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgrqPWiAt9JQ3v7T6tvKN9ChePz21D4u9ScW7EahSzR0GUKzZkGridt5nNOFrY9TTq1gApu_dBihCmZMQUO7dm-BTmBBjwTtm_1OokWy9tz0s8sCd-s0eJTShSNqxPeWHCji-oFPxN1p_nL3OVb0VMCuPZry8teA08SuVFWDLURBxlKSS73OeMq6r2omd3uXTvXAPznq1rGR13KbJamsrxtjUHLWf0c4qeaG6SR1NyurTmkzSELxe6UMzHhG64ighjuOTwmnPc2jk"/>
+<div class="absolute inset-0 bg-gradient-to-r from-black via-transparent to-transparent"></div>
+</div>
+<div class="relative z-10 w-full px-safe-margin flex flex-col md:flex-row items-center justify-between">
+<div class="max-w-xl space-y-stack-md reveal">
+<span class="font-label-sm text-label-sm bg-primary/20 text-primary px-3 py-1 rounded-full">1986 - 1991</span>
+<h2 class="font-headline-lg text-headline-lg">E30: The Birth of a Legend</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Designed for the track, refined for the road. A high-revving four-cylinder heart that changed racing forever.</p>
+</div>
+<div class="glass-panel p-stack-lg rounded-xl grid grid-cols-2 gap-stack-lg w-full md:w-80 mt-12 md:mt-0 reveal">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant/60 uppercase">Power</p>
+<p class="font-display-xl text-headline-lg">200<span class="text-label-sm ml-1">BHP</span></p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant/60 uppercase">Weight</p>
+<p class="font-display-xl text-headline-lg">1200<span class="text-label-sm ml-1">KG</span></p>
+</div>
+<div class="col-span-2">
+<p class="font-label-sm text-label-sm text-on-surface-variant/60 uppercase">0-100 KM/H</p>
+<p class="font-display-xl text-headline-lg">6.7<span class="text-label-sm ml-1">SEC</span></p>
+</div>
+</div>
+</div>
+</section>
+<!-- E36 Section -->
+<section class="scroll-section" id="e36">
+<div class="absolute inset-0 z-0">
+<img alt="E36 M3" class="parallax-bg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXXap3vj9fp93fmDNDynBMkmARwlnj79moo_cQg6e6see8qjJq4POcwfpVsNV0V-tBoL6hfOPmiGb6R6buynwBUsjw_AZkJEocknCpwWkPmIgMEh5oJTUeWcDfWYEicCA1wL5zNMthJAd933-DYQRmARQWUOrA2Cw0poIaLvAfwq6cxCHZvzuI3AorLORjiEbFfNrbTgNpYYUgnGkQSUpjHvLuDS1atQG0CgHQURiC3WLtEv_GMdsAwLgGo0twW00nI3wd7pBrVfE"/>
+<div class="absolute inset-0 bg-gradient-to-l from-black/80 via-transparent to-transparent"></div>
+</div>
+<div class="relative z-10 w-full px-safe-margin flex flex-col md:flex-row-reverse items-center justify-between">
+<div class="max-w-xl space-y-stack-md text-right reveal">
+<span class="font-label-sm text-label-sm bg-primary/20 text-primary px-3 py-1 rounded-full">1992 - 1999</span>
+<h2 class="font-headline-lg text-headline-lg">E36: The Inline-Six Era</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">The introduction of the legendary straight-six engine brought a new level of balance and effortless power.</p>
+</div>
+<div class="glass-panel p-stack-lg rounded-xl grid grid-cols-2 gap-stack-lg w-full md:w-80 mt-12 md:mt-0 reveal">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant/60 uppercase">Power</p>
+<p class="font-display-xl text-headline-lg">321<span class="text-label-sm ml-1">BHP</span></p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant/60 uppercase">Engine</p>
+<p class="font-display-xl text-headline-lg">I-6<span class="text-label-sm ml-1">S50</span></p>
+</div>
+</div>
+</div>
+</section>
+<!-- E46 Section -->
+<section class="scroll-section" id="e46">
+<div class="absolute inset-0 z-0">
+<img alt="E46 M3" class="parallax-bg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAFbGezWrPG6ZQd9s1tOza1UQgnTERyi-IMPHpgOyy3HuL2UefaplTO7089D4v58Io0850l83hLnwH7JFOWrAyKQhAGckKX7cblvzu8SwP62tPDzXNgBWbGVZnYg1uERPE5pd7l-LP_UKs-Pxo4x0faMOOkqet0mqdb1_lEouW1Vn2u7BsamWbanY5o6syNWuyEhCd6BpuJDlZpUTbjc47NCEuwE2X9qM0VVswHAT1ke2ZUPpRSbbJElq3R1WqGTpmn9hEjq8F6XVI"/>
+<div class="absolute inset-0 bg-black/40"></div>
+</div>
+<div class="relative z-10 w-full px-safe-margin text-center max-w-4xl mx-auto space-y-stack-lg">
+<div class="space-y-4 reveal">
+<span class="font-label-sm text-label-sm text-primary tracking-[0.3em]">PEAK ANALOG PERFORMANCE</span>
+<h2 class="font-display-xl text-display-xl-mobile md:text-display-xl">E46: PRECISION REFINED</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Widely considered the ultimate driving machine. The S54 engine's metallic rasp created an unrivaled sensory experience.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter reveal">
+<div class="glass-panel p-stack-md rounded-lg">
+<p class="font-label-sm text-label-sm text-on-surface-variant/50">RPM REDLINE</p>
+<p class="font-display-xl text-headline-lg">8,000</p>
+</div>
+<div class="glass-panel p-stack-md rounded-lg">
+<p class="font-label-sm text-label-sm text-on-surface-variant/50">HP</p>
+<p class="font-display-xl text-headline-lg">343</p>
+</div>
+<div class="glass-panel p-stack-md rounded-lg">
+<p class="font-label-sm text-label-sm text-on-surface-variant/50">WEIGHT DISTR.</p>
+<p class="font-display-xl text-headline-lg">50:50</p>
+</div>
+</div>
+</div>
+</section>
+<!-- E92 Section -->
+<section class="scroll-section" id="e92">
+<div class="absolute inset-0 z-0">
+<img alt="E92 M3" class="parallax-bg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwb0EaXxGOEVm0rlPlPIOaYuTf6dBq8vxP0M1xNCzIE3RpgbX2O19D4En3pv594CEqBE1mcOomIKjs_T3D6G176IkJghC2Q-xKmVoVzesRWojC23n4jQS42VOsZ2mtbWJzP9Z49htSYFbMrPX6pUlTKKglxJ6I3ApEfDffFaC1u7HsAzK7Ko5WWqSMcNX2yPqeSL9M2-YIcPIVyz43sjigdJrGmmf3qp1lEWQTp7uaw8Msbwa0hoM0CB9x5s5Btjxx-UEkZUjZtmo"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/20"></div>
+</div>
+<div class="relative z-10 w-full px-safe-margin mt-auto mb-32 flex flex-col md:flex-row justify-between items-end">
+<div class="max-w-2xl space-y-stack-md reveal">
+<h2 class="font-headline-lg text-headline-lg">E92: The V8 Symphony</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">A high-revving 4.0L V8 that screamed all the way to 8,400 RPM, bringing supercar acoustics to the daily driver.</p>
+</div>
+<div class="hidden lg:block glass-panel p-6 rounded-lg max-w-xs reveal">
+<p class="font-label-sm text-label-sm text-primary mb-2">ENGINE HIGHLIGHT</p>
+<p class="font-body-md text-body-md text-on-surface-variant">The S65 engine remains the only factory V8 ever fitted to a production M3.</p>
+</div>
+</div>
+</section>
+<!-- F80 Section -->
+<section class="scroll-section" id="f80">
+<div class="absolute inset-0 z-0">
+<img alt="F80 M3" class="parallax-bg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9RdJvtwoTK3YecLqTw_CJNxAifVMPlNK9dpfirUJIDbB7a5CkR43nbHjPo0AT1aKoav_3DQ2oLFOAtPuyPmdQE6XmexK6xF1_9SoC2bI3-6NiRq7PV3JRbou73sIEI8gathuiuQ3i9xakXyS4Em6OKLFdBQ0Kz6VPdBj51nLU4bOeLBBZQPdo9IS6bi5JwRHdiU3shlr6vubMNAPvkvk83tgErMUpuPdlLx0tAwHdWYMga0-uBkJnm5VMTLMphgEyvPjufNvrSP8"/>
+<div class="absolute inset-0 bg-gradient-to-r from-black/90 via-black/20 to-transparent"></div>
+</div>
+<div class="relative z-10 w-full px-safe-margin flex flex-col md:flex-row items-center gap-16">
+<div class="max-w-xl space-y-stack-lg reveal">
+<h2 class="font-headline-lg text-headline-lg">F80: The Turbocharged Era</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Torque redefined. With twin-turbocharging, the M3 entered a new dimension of mid-range punch.</p>
+<div class="flex gap-stack-lg">
+<div class="border-l-2 border-primary pl-4">
+<p class="font-label-sm text-label-sm text-on-surface-variant">MAX TORQUE</p>
+<p class="font-headline-md text-headline-md">550 NM</p>
+</div>
+<div class="border-l-2 border-primary pl-4">
+<p class="font-label-sm text-label-sm text-on-surface-variant">0-100</p>
+<p class="font-headline-md text-headline-md">4.1 S</p>
+</div>
+</div>
+</div>
+<div class="relative aspect-video w-full max-w-lg overflow-hidden rounded-lg shadow-2xl reveal">
+<img alt="Engine Close up" class="w-full h-full object-cover scale-150" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9RdJvtwoTK3YecLqTw_CJNxAifVMPlNK9dpfirUJIDbB7a5CkR43nbHjPo0AT1aKoav_3DQ2oLFOAtPuyPmdQE6XmexK6xF1_9SoC2bI3-6NiRq7PV3JRbou73sIEI8gathuiuQ3i9xakXyS4Em6OKLFdBQ0Kz6VPdBj51nLU4bOeLBBZQPdo9IS6bi5JwRHdiU3shlr6vubMNAPvkvk83tgErMUpuPdlLx0tAwHdWYMga0-uBkJnm5VMTLMphgEyvPjufNvrSP8"/>
+<div class="absolute inset-0 flex items-center justify-center bg-black/40">
+<span class="material-symbols-outlined text-display-xl text-white/50">play_circle</span>
+</div>
+</div>
+</div>
+</section>
+<!-- G80 Section -->
+<section class="scroll-section" id="g80">
+<div class="absolute inset-0 z-0">
+<img alt="G80 M3" class="parallax-bg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBecS4HxE_Yg7W7r3BHbcaJS_KRxf0CJXiHaUlJekD_4nVpP81lYw4WvWxxKRZzDn0mjlXymauzWiDp4kmiumqdVoyfWqZHskYgxVfVEC2PSFxL9xUItAaRGGH9DSuOBW0nOzct_mb_il9h1780T_wJGZS6X49tjfKwz3av_KlouZntMVQVz2cl20VTEtnJo50zbwV6KLg3uh6OSghniF9apFmMLxZuba-2ucHz43ZWWPcglIkmTjTkzlanynq1QfRCZ9ys-IGt03g"/>
+<div class="absolute inset-0 bg-gradient-to-b from-transparent to-black"></div>
+</div>
+<div class="relative z-10 w-full px-safe-margin flex flex-col items-center justify-center text-center space-y-stack-lg">
+<h2 class="font-display-xl text-display-xl-mobile md:text-display-xl reveal">G80: NO LIMITS</h2>
+<div class="glass-panel p-stack-lg rounded-2xl flex flex-wrap justify-center gap-12 backdrop-blur-3xl reveal">
+<div class="text-center">
+<p class="font-label-sm text-label-sm text-primary mb-2">PEAK HP</p>
+<p class="font-display-xl text-headline-lg">510</p>
+</div>
+<div class="w-px h-20 bg-white/10 hidden md:block"></div>
+<div class="text-center">
+<p class="font-label-sm text-label-sm text-primary mb-2">0-100 KM/H</p>
+<p class="font-display-xl text-headline-lg">3.5</p>
+</div>
+<div class="w-px h-20 bg-white/10 hidden md:block"></div>
+<div class="text-center">
+<p class="font-label-sm text-label-sm text-primary mb-2">DRIVE</p>
+<p class="font-display-xl text-headline-lg uppercase">M xDrive</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Comparison Finale Section -->
+<section class="min-h-screen bg-black py-section-gap px-safe-margin relative overflow-hidden">
+<div class="absolute top-0 right-0 w-1/3 h-full bg-primary/5 blur-[120px]"></div>
+<div class="max-w-7xl mx-auto space-y-stack-lg relative z-10">
+<div class="space-y-4 reveal">
+<h2 class="font-headline-lg text-headline-lg uppercase">The Heritage Gap</h2>
+<div class="w-24 h-1 bg-primary"></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start mt-12">
+<div class="glass-panel overflow-hidden rounded-xl border border-white/5 reveal">
+<div class="h-64 overflow-hidden">
+<img alt="E30 Detail" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgrqPWiAt9JQ3v7T6tvKN9ChePz21D4u9ScW7EahSzR0GUKzZkGridt5nNOFrY9TTq1gApu_dBihCmZMQUO7dm-BTmBBjwTtm_1OokWy9tz0s8sCd-s0eJTShSNqxPeWHCji-oFPxN1p_nL3OVb0VMCuPZry8teA08SuVFWDLURBxlKSS73OeMq6r2omd3uXTvXAPznq1rGR13KbJamsrxtjUHLWf0c4qeaG6SR1NyurTmkzSELxe6UMzHhG64ighjuOTwmnPc2jk"/>
+</div>
+<div class="p-8 space-y-6">
+<div class="flex justify-between items-end">
+<div>
+<p class="font-label-sm text-label-sm text-primary mb-1">THE ORIGIN</p>
+<h3 class="font-headline-md text-headline-md">1986 E30 M3</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">GEN I</span>
+</div>
+<div class="grid grid-cols-2 gap-y-4 pt-6 border-t border-white/10">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant/60">Engine</p>
+<p class="font-body-lg text-body-lg">2.3L I-4 S14</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant/60">BHP</p>
+<p class="font-body-lg text-body-lg">200</p>
+</div>
+</div>
+</div>
+</div>
+<div class="glass-panel overflow-hidden rounded-xl border border-primary/20 reveal">
+<div class="h-64 overflow-hidden relative">
+<img alt="G80 Detail" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBecS4HxE_Yg7W7r3BHbcaJS_KRxf0CJXiHaUlJekD_4nVpP81lYw4WvWxxKRZzDn0mjlXymauzWiDp4kmiumqdVoyfWqZHskYgxVfVEC2PSFxL9xUItAaRGGH9DSuOBW0nOzct_mb_il9h1780T_wJGZS6X49tjfKwz3av_KlouZntMVQVz2cl20VTEtnJo50zbwV6KLg3uh6OSghniF9apFmMLxZuba-2ucHz43ZWWPcglIkmTjTkzlanynq1QfRCZ9ys-IGt03g"/>
+<div class="absolute inset-0 bg-primary/10"></div>
+</div>
+<div class="p-8 space-y-6">
+<div class="flex justify-between items-end">
+<div>
+<p class="font-label-sm text-label-sm text-primary mb-1">THE PRESENT</p>
+<h3 class="font-headline-md text-headline-md">2024 G80 M3</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">GEN VI</span>
+</div>
+<div class="grid grid-cols-2 gap-y-4 pt-6 border-t border-white/10">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant/60">Engine</p>
+<p class="font-body-lg text-body-lg">3.0L TT I-6 S58</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant/60">BHP</p>
+<p class="font-body-lg text-body-lg">510</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-section-gap text-center space-y-stack-md reveal">
+<h2 class="font-headline-md text-headline-md">READY TO DRIVE THE FUTURE?</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl mx-auto">Visit your local BMW M dealer to experience the latest in performance engineering.</p>
+<button class="bg-primary text-on-primary font-label-sm px-12 py-4 rounded-lg uppercase tracking-widest mt-8 hover:bg-primary-container transition-all">
+                    Configure Your M3
+                </button>
+</div>
+</div>
+<!-- Footer -->
+<footer class="mt-section-gap flex flex-col md:flex-row justify-between items-center py-stack-lg w-full border-t border-white/5 bg-surface reveal">
+<div class="font-headline-md text-headline-md text-on-surface mb-6 md:mb-0">M HERITAGE</div>
+<div class="flex flex-col items-center gap-stack-md">
+<div class="flex gap-gutter">
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Technical Specs</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Legal</a>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant/50">© 2024 M HERITAGE DIVISION</p>
+</div>
+<div class="flex gap-gutter mt-6 md:mt-0">
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer">public</span>
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer">share</span>
+</div>
+</footer>
+</section>
+</main>
+<script>
+    const scrollContainer = document.querySelector('.snap-container');
+    const sections = document.querySelectorAll('section');
+    const revealElements = document.querySelectorAll('.reveal');
+    const parallaxImages = document.querySelectorAll('.parallax-bg');
+    const sideNavLinks = document.querySelectorAll('#side-nav-links a');
+
+    // Intersection Observer for animations
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+            }
+        });
+    }, { threshold: 0.15 });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // Side Nav Active State Observer
+    const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const id = entry.target.getAttribute('id');
+                sideNavLinks.forEach(link => {
+                    const icon = link.querySelector('.material-symbols-outlined');
+                    if (link.dataset.navTarget === id) {
+                        icon.classList.add('text-primary', 'scale-125');
+                        icon.classList.remove('text-on-surface-variant/30');
+                    } else {
+                        icon.classList.remove('text-primary', 'scale-125');
+                        icon.classList.add('text-on-surface-variant/30');
+                    }
+                });
+            }
+        });
+    }, { threshold: 0.5 });
+
+    sections.forEach(section => sectionObserver.observe(section));
+
+    // Parallax Effect
+    scrollContainer.addEventListener('scroll', () => {
+        const scrollTop = scrollContainer.scrollTop;
+        const windowHeight = window.innerHeight;
+
+        parallaxImages.forEach(img => {
+            const section = img.closest('section');
+            const sectionTop = section.offsetTop;
+            const distance = scrollTop - sectionTop;
+            
+            // Only calculate if section is in or near view
+            if (Math.abs(distance) < windowHeight) {
+                const speed = 0.15;
+                const yPos = distance * speed;
+                img.style.transform = `translateY(${yPos}px)`;
+            }
+        });
+    });
+
+    // Handle smooth clicks for scroll-snap container
+    sideNavLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetId = link.getAttribute('href');
+            document.querySelector(targetId).scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+</script>
+</body></html>

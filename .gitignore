@@ -1,0 +1,11 @@
+# Dependency files
+openh264-1.8.0-win64.dll
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary/Scratch/Log files
+*.log
+__pycache__/
+*.pyc

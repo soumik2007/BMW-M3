@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>M HERITAGE | Engineering the Legend</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-surface": "#e5e2e3",
+                    "surface-dim": "#131314",
+                    "surface-container-highest": "#353436",
+                    "background": "#131314",
+                    "on-tertiary-container": "#e1e1e3",
+                    "on-secondary": "#2f3034",
+                    "surface-tint": "#a1c9ff",
+                    "outline": "#8b919c",
+                    "inverse-on-surface": "#313031",
+                    "tertiary-container": "#636466",
+                    "on-tertiary": "#2f3132",
+                    "on-primary-fixed": "#001c38",
+                    "on-primary": "#00325a",
+                    "surface-container-high": "#2a2a2b",
+                    "secondary-fixed": "#e3e2e7",
+                    "tertiary-fixed-dim": "#c6c6c8",
+                    "on-tertiary-fixed": "#1a1c1d",
+                    "on-error": "#690005",
+                    "surface": "#131314",
+                    "tertiary-fixed": "#e2e2e4",
+                    "on-secondary-container": "#b5b4ba",
+                    "primary-fixed-dim": "#a1c9ff",
+                    "surface-container": "#201f20",
+                    "outline-variant": "#414751",
+                    "surface-bright": "#3a393a",
+                    "primary-fixed": "#d2e4ff",
+                    "on-primary-fixed-variant": "#004880",
+                    "surface-variant": "#353436",
+                    "on-secondary-fixed-variant": "#46464b",
+                    "primary": "#a1c9ff",
+                    "on-background": "#e5e2e3",
+                    "secondary-container": "#46464b",
+                    "surface-container-low": "#1c1b1c",
+                    "secondary-fixed-dim": "#c6c6cb",
+                    "on-secondary-fixed": "#1a1b1f",
+                    "inverse-surface": "#e5e2e3",
+                    "surface-container-lowest": "#0e0e0f",
+                    "error-container": "#93000a",
+                    "primary-container": "#0066b1",
+                    "inverse-primary": "#0060a8",
+                    "on-tertiary-fixed-variant": "#454749",
+                    "error": "#ffb4ab",
+                    "tertiary": "#c6c6c8",
+                    "on-surface-variant": "#c1c7d3",
+                    "on-error-container": "#ffdad6",
+                    "on-primary-container": "#d0e3ff",
+                    "secondary": "#c6c6cb"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "section-gap": "160px",
+                    "stack-sm": "8px",
+                    "stack-lg": "32px",
+                    "stack-md": "16px",
+                    "safe-margin": "64px",
+                    "gutter": "24px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Metropolis", "sans-serif"],
+                    "display-xl-mobile": ["Metropolis", "sans-serif"],
+                    "body-md": ["Hanken Grotesk", "sans-serif"],
+                    "body-lg": ["Hanken Grotesk", "sans-serif"],
+                    "label-sm": ["JetBrains Mono", "monospace"],
+                    "display-xl": ["Metropolis", "sans-serif"],
+                    "headline-lg": ["Metropolis", "sans-serif"]
+            },
+            "fontSize": {
+                    "headline-md": ["32px", {"lineHeight": "40px", "letterSpacing": "0.03em", "fontWeight": "600"}],
+                    "display-xl-mobile": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "body-lg": ["20px", {"lineHeight": "32px", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                    "display-xl": ["80px", {"lineHeight": "96px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        @font-face {
+            font-family: 'Metropolis';
+            src: url('https://fonts.cdnfonts.com/s/14883/Metropolis-Bold.woff') format('woff');
+            font-weight: 700;
+        }
+        @font-face {
+            font-family: 'Metropolis';
+            src: url('https://fonts.cdnfonts.com/s/14883/Metropolis-SemiBold.woff') format('woff');
+            font-weight: 600;
+        }
+        @font-face {
+            font-family: 'Hanken Grotesk';
+            src: url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&display=swap');
+        }
+        
+        body {
+            background-color: #000000;
+            color: #e5e2e3;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .m-gradient {
+            background: linear-gradient(90deg, #0066b1 0%, #001c38 50%, #e30613 100%);
+        }
+
+        .vertical-stepper::before {
+            content: '';
+            position: absolute;
+            right: 50%;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: -1;
+        }
+
+        .fade-in {
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .spec-counter {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="bg-background selection:bg-primary selection:text-surface-lowest">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full bg-surface/15 dark:bg-surface/15 backdrop-blur-xl border-b border-white/10 z-50 flex justify-between items-center px-safe-margin h-20 w-full transition-all duration-500">
+<div class="font-headline-md text-headline-md tracking-tighter text-on-surface dark:text-on-surface">M HERITAGE</div>
+<div class="hidden md:flex gap-stack-lg items-center">
+<a class="font-headline-md text-headline-md text-primary border-b-2 border-primary pb-1 hover:text-primary transition-colors duration-300" href="#">Heritage</a>
+<a class="font-headline-md text-headline-md text-on-surface-variant/70 hover:text-primary transition-colors duration-300" href="#">Generations</a>
+</div>
+<button class="bg-on-surface text-surface-lowest px-stack-lg py-2 font-label-sm text-label-sm rounded-none hover:bg-primary transition-all duration-300">Experience</button>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed right-8 top-1/2 -translate-y-1/2 flex flex-col gap-stack-md items-center z-40 hidden md:flex">
+<div class="flex flex-col items-center gap-stack-sm mb-stack-lg">
+<span class="font-label-sm text-label-sm text-on-surface tracking-widest rotate-90 origin-center translate-y-8">GENERATIONS</span>
+</div>
+<div class="vertical-stepper relative flex flex-col gap-stack-md">
+<a class="text-primary scale-125 hover:text-on-surface transition-all" href="#hero"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">fiber_manual_record</span></a>
+<a class="text-on-surface-variant/30 hover:text-on-surface transition-all" href="#pedigree"><span class="material-symbols-outlined">fiber_manual_record</span></a>
+<a class="text-on-surface-variant/30 hover:text-on-surface transition-all" href="#milestones"><span class="material-symbols-outlined">fiber_manual_record</span></a>
+<a class="text-on-surface-variant/30 hover:text-on-surface transition-all" href="#evolution"><span class="material-symbols-outlined">fiber_manual_record</span></a>
+</div>
+</aside>
+<main>
+<!-- Hero Section -->
+<section class="relative min-h-screen flex items-center px-safe-margin pt-20" id="hero">
+<div class="absolute inset-0 z-0 overflow-hidden">
+<img class="w-full h-full object-cover opacity-40" data-alt="A high-fidelity cinematic shot of a red BMW M3 E30 in a minimalist, dimly lit automotive studio. The car is perfectly detailed with light glinting off its iconic boxy silhouette and silver BBS wheels. The atmosphere is professional and engineering-focused, utilizing a deep black and charcoal palette with soft overhead spotlighting that highlights the heritage and precision of the vehicle." src="https://lh3.googleusercontent.com/aida-public/AB6AXuApXY8zCn7VELgHhaYvJajT7V9ugFHMHjwIf3htHgzSH4enpCPV4n9y_j-WHNd7eElWq47dUMgwLYVdtKHE64rzTEN8_2H3023d2iL7std11Z9Iz1YYVW7sowgUGZ8voBABd3RrsppaePWzaASW-NE1UKt1fmdlq48dAwv9QqZFkho-AeLMZakW9PGrx0X9V8CG8GUcX9qSdLm1NBEoDWymyUzX1rwUQKdQfsXkphy2n7AC6giOEJJjdHvVV3eF4lItfVB3OpbUqsU"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
+</div>
+<div class="relative z-10 max-w-4xl fade-in">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-[0.3em] mb-stack-md block">The Pinnacle of Performance</span>
+<h1 class="font-display-xl text-display-xl-mobile md:text-display-xl text-on-surface mb-stack-lg leading-none">Engineering<br/>the Legend</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
+                    Born from racing, perfected for the road. The BMW M Division represents the uncompromising pursuit of automotive excellence, where every component is forged in the fires of competition and refined through generations of engineering mastery.
+                </p>
+<div class="flex gap-stack-md mt-stack-lg">
+<div class="w-12 h-[2px] bg-primary mt-3"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Scroll to explore heritage</span>
+</div>
+</div>
+</section>
+<!-- Racing Pedigree Mosaic -->
+<section class="py-section-gap px-safe-margin bg-surface-container-lowest" id="pedigree">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter items-end mb-stack-lg">
+<div class="md:col-span-6">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-stack-md">Racing Pedigree</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">From the DTM victories of the 80s to the global endurance domination, the M3 has rewritten the rulebook on every circuit it touches.</p>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter h-[800px]">
+<div class="md:col-span-8 relative overflow-hidden group">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="A striking profile view of a vintage BMW M3 race car in its iconic white, blue, and red livery, speeding through a rain-slicked corner on a professional circuit. The lighting is moody and cinematic, emphasizing the water spray and the car's aggressive stance. The overall aesthetic is dark and high-contrast, focusing on the mechanical beauty and historical significance of the racing legend." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUTOh491DHB7KBSyP2Zw5hLeoocnqJLr0zLjB0UO63LFmxf-10Kmf3a6NDD60XRcXupk5kJsgPpEoxtcbA6qoRqSMk9UoWyuK_NzRLYXFGiJNF_q5mRnmyicue49g2kV8TF2MO8yhZNz6tjf2zqvSlBoACPa-ktSNBsU2i2spJkFDbFqC9yNzFWeTo-hIGrKLqTUKE7awQYqbExGScPKR7DkTJaTHdYwnH1s2CpU_olNv5edp1Iv19YCh_CMgIRKt-cuJQvDUjfJI"/>
+<div class="absolute bottom-stack-lg left-stack-lg glass-panel p-stack-md">
+<span class="font-label-sm text-label-sm text-primary uppercase">DTM Dominance</span>
+<p class="font-headline-md text-headline-md text-on-surface">1,628 Victories</p>
+</div>
+</div>
+<div class="md:col-span-4 grid grid-rows-2 gap-gutter">
+<div class="relative overflow-hidden group">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="Detailed close-up shot of a classic M-Series engine block with its silver intake manifolds and the 'M Power' inscription prominently displayed. The image is lit with sharp, technical highlights in a darkened garage setting, evoking a sense of engineering precision and high-performance craftsmanship. The color palette is monochromatic with subtle metallic reflections." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBs6HuIhb8eKhzbw-9vy1d7Dk2aevbXa-dgKluQ2lI6M8Ep8jR91pqwWOw2dVyBHjsZ__dIuYmqF6z29dqi1rgmavOGStYKFtVISU9MFMkp_wCXtCDewm7dnj6IhQgeS7Xn8hJ03Z80Az0FCOninIbSjNoSdXanCRMPvwhL2F-lcit1KCwMIXcl7KbmbDfrJbTrPRNmSSrOc2JFIK4PnuZSrQ3uQJoMCPSTp1zibsVYJrn95Zni1dbxd5LxDjEkKuAM74tZhtiy0Zc"/>
+</div>
+<div class="relative overflow-hidden group">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="A focused high-speed motion shot of a modern G80 M3 in dark metallic grey, its headlights piercing through the night as it maneuvers a technical canyon road. The blurred environment enhances the sense of speed and agility, while the precision of the car's lighting provides a sharp focal point against the deep charcoal and obsidian background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7XkeEzcB_XYa-zFJmYX4cuAQcAdUPvbrZEuGVpAkq3I3bN3qQyIKE4UgBHmXVvVYcuvOxWcMMQ_SWAmUjIdZLlB7otmtkbc7PblbmeSDepZyshDRXecL1GrDJCXniL5Pn8eQiDvjblrOoewexVi5u5hsWz-8o4Z5zXiUZpsxR8_iLzfDfnUejPfs3EUDaTH8UNqR79z2IX5bzJx7qvDeUIAYTp1RoOPBe-_SoFAzzT6NQBHdZSwRkDG_kW4ccXNeWs4NDfL6OuUs"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Milestones Timeline -->
+<section class="py-section-gap px-safe-margin relative overflow-hidden" id="milestones">
+<div class="absolute right-0 top-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent"></div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-stack-lg text-center">Development Milestones</h2>
+<div class="relative flex flex-col gap-24 py-12">
+<!-- Timeline Line -->
+<div class="absolute left-1/2 top-0 bottom-0 w-px bg-white/10 hidden md:block"></div>
+<!-- 1986 -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter items-center">
+<div class="text-right pr-stack-lg hidden md:block">
+<span class="font-display-xl text-headline-lg text-primary/20">1986</span>
+</div>
+<div class="glass-panel p-stack-lg relative">
+<div class="absolute left-0 md:-left-4 top-1/2 -translate-y-1/2 w-8 h-8 bg-background border border-primary rounded-full hidden md:flex items-center justify-center">
+<div class="w-2 h-2 bg-primary rounded-full"></div>
+</div>
+<span class="font-label-sm text-label-sm text-primary md:hidden">1986</span>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-stack-sm">The Birth of a King</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">The E30 M3 debuts as a homologation special, featuring the iconic S14 four-cylinder engine and wide-body fenders that would define the silhouette for decades.</p>
+</div>
+</div>
+<!-- 1992 -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter items-center">
+<div class="order-2 md:order-1 glass-panel p-stack-lg relative">
+<div class="absolute right-0 md:-right-4 top-1/2 -translate-y-1/2 w-8 h-8 bg-background border border-primary rounded-full hidden md:flex items-center justify-center">
+<div class="w-2 h-2 bg-primary rounded-full"></div>
+</div>
+<span class="font-label-sm text-label-sm text-primary md:hidden">1992</span>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-stack-sm">The Inline-Six Era</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">The E36 brings the first 6-cylinder powerplant to the M3, introducing a level of refinement and grand-touring capability that expanded the brand's reach.</p>
+</div>
+<div class="order-1 md:order-2 text-left pl-stack-lg hidden md:block">
+<span class="font-display-xl text-headline-lg text-primary/20">1992</span>
+</div>
+</div>
+<!-- 2007 -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter items-center">
+<div class="text-right pr-stack-lg hidden md:block">
+<span class="font-display-xl text-headline-lg text-primary/20">2007</span>
+</div>
+<div class="glass-panel p-stack-lg relative">
+<div class="absolute left-0 md:-left-4 top-1/2 -translate-y-1/2 w-8 h-8 bg-background border border-primary rounded-full hidden md:flex items-center justify-center">
+<div class="w-2 h-2 bg-primary rounded-full"></div>
+</div>
+<span class="font-label-sm text-label-sm text-primary md:hidden">2007</span>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-stack-sm">Eight Cylinders of Fury</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">The E92 introduces the S65 V8—a high-revving masterpiece derived from Formula 1 technology, delivering a spine-tingling 8,400 RPM redline.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Technical Evolution Section -->
+<section class="py-section-gap px-safe-margin bg-surface-container" id="evolution">
+<div class="max-w-4xl mx-auto text-center mb-stack-lg">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-stack-sm">Technical Evolution</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">A comparison of the hearts that powered the legends.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-stack-lg">
+<!-- E46 S54 Card -->
+<div class="glass-panel p-stack-lg flex flex-col items-center text-center">
+<div class="mb-stack-lg">
+<span class="font-display-xl text-headline-lg text-primary spec-counter" id="e46-hp">0</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-widest mt-2">Horsepower</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">E46 S54</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6">3.2L Inline 6-Cylinder</p>
+<div class="w-full h-px bg-white/10 mb-6"></div>
+<ul class="space-y-stack-sm text-left w-full font-label-sm text-label-sm text-on-surface-variant">
+<li class="flex justify-between"><span>0-60 MPH</span><span class="text-on-surface">4.8s</span></li>
+<li class="flex justify-between"><span>TORQUE</span><span class="text-on-surface">269 LB-FT</span></li>
+<li class="flex justify-between"><span>RPM LIMIT</span><span class="text-on-surface">8,000</span></li>
+</ul>
+</div>
+<!-- E92 S65 Card -->
+<div class="glass-panel p-stack-lg flex flex-col items-center text-center border-t-2 border-primary">
+<div class="mb-stack-lg">
+<span class="font-display-xl text-headline-lg text-primary spec-counter" id="e92-hp">0</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-widest mt-2">Horsepower</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">E92 S65</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6">4.0L V8 Engine</p>
+<div class="w-full h-px bg-white/10 mb-6"></div>
+<ul class="space-y-stack-sm text-left w-full font-label-sm text-label-sm text-on-surface-variant">
+<li class="flex justify-between"><span>0-60 MPH</span><span class="text-on-surface">4.4s</span></li>
+<li class="flex justify-between"><span>TORQUE</span><span class="text-on-surface">295 LB-FT</span></li>
+<li class="flex justify-between"><span>RPM LIMIT</span><span class="text-on-surface">8,400</span></li>
+</ul>
+</div>
+<!-- G80 S58 Card -->
+<div class="glass-panel p-stack-lg flex flex-col items-center text-center">
+<div class="mb-stack-lg">
+<span class="font-display-xl text-headline-lg text-primary spec-counter" id="g80-hp">0</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-widest mt-2">Horsepower</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">G80 S58</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6">3.0L Twin-Turbo I6</p>
+<div class="w-full h-px bg-white/10 mb-6"></div>
+<ul class="space-y-stack-sm text-left w-full font-label-sm text-label-sm text-on-surface-variant">
+<li class="flex justify-between"><span>0-60 MPH</span><span class="text-on-surface">3.4s</span></li>
+<li class="flex justify-between"><span>TORQUE</span><span class="text-on-surface">479 LB-FT</span></li>
+<li class="flex justify-between"><span>RPM LIMIT</span><span class="text-on-surface">7,200</span></li>
+</ul>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface dark:bg-surface border-t border-white/5 flex flex-col md:flex-row justify-between items-center px-safe-margin py-stack-lg w-full transition-all duration-500">
+<div class="flex flex-col items-center md:items-start mb-stack-md md:mb-0">
+<div class="font-headline-md text-headline-md text-on-surface mb-2">M HERITAGE</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">© 2024 M HERITAGE DIVISION</p>
+</div>
+<div class="flex gap-stack-lg">
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Technical Specs</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Legal</a>
+</div>
+</footer>
+<script>
+        // Simple Intersection Observer for spec counters
+        const observerOptions = {
+            threshold: 0.5
+        };
+
+        const animateCounter = (id, target) => {
+            const el = document.getElementById(id);
+            let count = 0;
+            const duration = 1500;
+            const stepTime = Math.abs(Math.floor(duration / target));
+            
+            const timer = setInterval(() => {
+                count += 1;
+                el.innerText = count;
+                if (count >= target) {
+                    el.innerText = target;
+                    clearInterval(timer);
+                }
+            }, stepTime);
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounter('e46-hp', 343);
+                    animateCounter('e92-hp', 420);
+                    animateCounter('g80-hp', 510);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        observer.observe(document.getElementById('evolution'));
+
+        // Handle navigation active state on scroll
+        window.addEventListener('scroll', () => {
+            const sections = ['hero', 'pedigree', 'milestones', 'evolution'];
+            let current = 'hero';
+            
+            sections.forEach(section => {
+                const element = document.getElementById(section);
+                if (element && window.scrollY >= element.offsetTop - 200) {
+                    current = section;
+                }
+            });
+
+            document.querySelectorAll('aside a').forEach(a => {
+                a.classList.remove('text-primary', 'scale-125');
+                a.classList.add('text-on-surface-variant/30');
+                if (a.getAttribute('href') === `#${current}`) {
+                    a.classList.add('text-primary', 'scale-125');
+                    a.classList.remove('text-on-surface-variant/30');
+                }
+            });
+        });
+    </script>
+</body></html>
