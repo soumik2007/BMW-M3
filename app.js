@@ -454,8 +454,9 @@ function initScrollObservers() {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 const zoneId = entry.target.id;
-                // Unpack rest of WebP frames into preloader
-                preloadGenFrames(zoneId, 5, GENERATIONS[zoneId].totalFrames - 5);
+                // Preload a small initial chunk (e.g., first 15 frames) to make it ready for scroll entry.
+                // The dynamic scroller's LERP loop will load the rest as needed.
+                preloadGenFrames(zoneId, 5, 15);
             }
         });
     }, options);
