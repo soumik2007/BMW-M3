@@ -87,27 +87,25 @@ const MAX_SPECS = {
     wt: 1800 // KG max
 };
 
-/// --- Initialization Variables ---
+// --- Initialization Variables ---
 const caches = {}; // Holds preloaded Image objects for each generation
 const currentFrameTrackers = {}; // Interpolated current frame index (float) for LERP
 const targetFrameTrackers = {}; // Absolute target frame index (integer) based on scroll
 const initializedCanvases = {}; // Flags to track if canvas sizes have been calculated
-const sectionOffsets = {}; // Cached vertical offsets to prevent Forced Reflow layout thrashing
 
-// Recalculate static vertical offsets once on load and resize
-function updateSectionOffsets() {
+// --- Main Document Event Listeners and Position Cachers ---
+let sectionPositionsCached = false;
+function cacheSectionPositions() {
     Object.keys(GENERATIONS).forEach(gen => {
         const zone = document.getElementById(gen);
         if (zone) {
-            sectionOffsets[gen] = {
-                top: zone.offsetTop,
-                height: zone.offsetHeight
-            };
+            GENERATIONS[gen].offsetTop = zone.offsetTop;
+            GENERATIONS[gen].offsetHeight = zone.offsetHeight;
         }
     });
+    sectionPositionsCached = true;
 }
 
-// --- Main Document Event Listeners ---
 document.addEventListener("DOMContentLoaded", () => {
     initNavigationScrolls();
     initTelemetryComparison();
@@ -123,15 +121,13 @@ document.addEventListener("DOMContentLoaded", () => {
         preloadGenFrames(gen, 0, 5);
     });
 
-    // Handle canvas resizing
+    // Handle canvas resizing and position caching
     window.addEventListener("resize", () => {
-        updateSectionOffsets();
         resizeAllCanvases();
+        cacheSectionPositions();
     });
-    
-    // Recalculate offsets once assets are fully loaded and layout has settled
-    window.addEventListener("load", updateSectionOffsets);
-    updateSectionOffsets();
+    resizeAllCanvases();
+    cacheSectionPositions();
 
     // Start high-performance RequestAnimationFrame Loop
     requestAnimationFrame(renderLoop);
@@ -143,17 +139,22 @@ document.addEventListener("DOMContentLoaded", () => {
 // --- High-Performance LERP Canvas Render Loop ---
 function renderLoop() {
     let activeGen = null;
-    const viewHeight = window.innerHeight;
+    
+    // Perform safety check to ensure positions have been cached
+    if (!sectionPositionsCached) {
+        cacheSectionPositions();
+    }
     
     Object.keys(GENERATIONS).forEach(gen => {
-        const offset = sectionOffsets[gen];
-        if (!offset) return;
+        const offsetTop = GENERATIONS[gen].offsetTop;
+        const height = GENERATIONS[gen].offsetHeight;
+        if (offsetTop === undefined || height === undefined) return;
         
-        // Calculate viewport-relative bounding box coordinates mathematically.
-        // This is 100% equivalent to getBoundingClientRect() but avoids browser layout reflow.
-        const rectTop = offset.top - window.scrollY;
-        const rectBottom = (offset.top + offset.height) - window.scrollY;
-        const rectHeight = offset.height;
+        const viewHeight = window.innerHeight;
+        const scrollY = window.scrollY;
+        
+        const rectTop = offsetTop - scrollY;
+        const rectBottom = rectTop + height;
         
         // Check if the scroll zone is actively in the viewport
         if (rectTop <= viewHeight && rectBottom >= 0) {
@@ -165,9 +166,9 @@ function renderLoop() {
             
             // Calculate viewport-relative scroll progress
             // progress goes from 0 (entering bottom) to 1 (exiting top)
-            const enterPoint = viewHeight + rectHeight / 2;
-            const exitPoint = -rectHeight / 2;
-            const sectionCenter = rectTop + rectHeight / 2;
+            const enterPoint = viewHeight + height / 2;
+            const exitPoint = -height / 2;
+            const sectionCenter = rectTop + height / 2;
             
             let scrollProgress = (enterPoint - sectionCenter) / (enterPoint - exitPoint);
             scrollProgress = Math.max(0, Math.min(1, scrollProgress));
