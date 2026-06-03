@@ -87,11 +87,25 @@ const MAX_SPECS = {
     wt: 1800 // KG max
 };
 
-// --- Initialization Variables ---
+/// --- Initialization Variables ---
 const caches = {}; // Holds preloaded Image objects for each generation
 const currentFrameTrackers = {}; // Interpolated current frame index (float) for LERP
 const targetFrameTrackers = {}; // Absolute target frame index (integer) based on scroll
 const initializedCanvases = {}; // Flags to track if canvas sizes have been calculated
+const sectionOffsets = {}; // Cached vertical offsets to prevent Forced Reflow layout thrashing
+
+// Recalculate static vertical offsets once on load and resize
+function updateSectionOffsets() {
+    Object.keys(GENERATIONS).forEach(gen => {
+        const zone = document.getElementById(gen);
+        if (zone) {
+            sectionOffsets[gen] = {
+                top: zone.offsetTop,
+                height: zone.offsetHeight
+            };
+        }
+    });
+}
 
 // --- Main Document Event Listeners ---
 document.addEventListener("DOMContentLoaded", () => {
@@ -110,8 +124,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Handle canvas resizing
-    window.addEventListener("resize", resizeAllCanvases);
-    resizeAllCanvases();
+    window.addEventListener("resize", () => {
+        updateSectionOffsets();
+        resizeAllCanvases();
+    });
+    
+    // Recalculate offsets once assets are fully loaded and layout has settled
+    window.addEventListener("load", updateSectionOffsets);
+    updateSectionOffsets();
 
     // Start high-performance RequestAnimationFrame Loop
     requestAnimationFrame(renderLoop);
@@ -123,27 +143,31 @@ document.addEventListener("DOMContentLoaded", () => {
 // --- High-Performance LERP Canvas Render Loop ---
 function renderLoop() {
     let activeGen = null;
+    const viewHeight = window.innerHeight;
     
     Object.keys(GENERATIONS).forEach(gen => {
-        const zone = document.getElementById(gen); // Hook directly into section ID e30, e36, etc.
-        if (!zone) return;
+        const offset = sectionOffsets[gen];
+        if (!offset) return;
         
-        const rect = zone.getBoundingClientRect();
-        const viewHeight = window.innerHeight;
+        // Calculate viewport-relative bounding box coordinates mathematically.
+        // This is 100% equivalent to getBoundingClientRect() but avoids browser layout reflow.
+        const rectTop = offset.top - window.scrollY;
+        const rectBottom = (offset.top + offset.height) - window.scrollY;
+        const rectHeight = offset.height;
         
         // Check if the scroll zone is actively in the viewport
-        if (rect.top <= viewHeight && rect.bottom >= 0) {
+        if (rectTop <= viewHeight && rectBottom >= 0) {
             // Set active dot only if the section covers the viewport center point
             const midpoint = viewHeight / 2;
-            if (rect.top <= midpoint && rect.bottom >= midpoint) {
+            if (rectTop <= midpoint && rectBottom >= midpoint) {
                 activeGen = gen;
             }
             
             // Calculate viewport-relative scroll progress
             // progress goes from 0 (entering bottom) to 1 (exiting top)
-            const enterPoint = viewHeight + rect.height / 2;
-            const exitPoint = -rect.height / 2;
-            const sectionCenter = rect.top + rect.height / 2;
+            const enterPoint = viewHeight + rectHeight / 2;
+            const exitPoint = -rectHeight / 2;
+            const sectionCenter = rectTop + rectHeight / 2;
             
             let scrollProgress = (enterPoint - sectionCenter) / (enterPoint - exitPoint);
             scrollProgress = Math.max(0, Math.min(1, scrollProgress));
@@ -170,9 +194,9 @@ function renderLoop() {
             updateOverlayStates(gen, scrollProgress);
         } else {
             // Keep target clamped to boundaries when out of focus
-            if (rect.top > viewHeight) {
+            if (rectTop > viewHeight) {
                 targetFrameTrackers[gen] = 0;
-            } else if (rect.bottom < 0) {
+            } else if (rectBottom < 0) {
                 targetFrameTrackers[gen] = GENERATIONS[gen].totalFrames - 1;
             }
         }

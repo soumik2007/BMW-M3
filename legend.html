@@ -253,6 +253,14 @@
                 transform: translateY(-10px) scale(1.08) !important;
             }
         }
+
+        /* Seamless video play-on-hover crossfade */
+        .media-wrapper.video-playing .media-img {
+            opacity: 0 !important;
+        }
+        .media-wrapper.video-playing .media-video {
+            opacity: 1 !important;
+        }
     </style>
 </head>
 <body class="bg-[#000000] selection:bg-[#0066b1] selection:text-white">
