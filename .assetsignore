@@ -1,0 +1,8 @@
+.git
+.gitignore
+.assetsignore
+wrangler.toml
+extract_frames.py
+openh264-1.8.0-win64.dll
+stitch_bmw_m3_cinematic_legacy/
+*.py
