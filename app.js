@@ -12,9 +12,9 @@ const GENERATIONS = {
         acc: 6.7,
         wt: 1200,
         img: "M3_E30.jpeg",
-        totalFrames: 119,
-        width: 1920,
-        height: 1080
+        totalFrames: 97,
+        width: 1280,
+        height: 720
     },
     e36: {
         title: "BMW M3 E36",
@@ -24,9 +24,9 @@ const GENERATIONS = {
         acc: 5.5,
         wt: 1460,
         img: "M3_E36.jpeg",
-        totalFrames: 120,
-        width: 1920,
-        height: 1080
+        totalFrames: 97,
+        width: 1280,
+        height: 720
     },
     e46: {
         title: "BMW M3 E46",
@@ -36,9 +36,9 @@ const GENERATIONS = {
         acc: 4.8,
         wt: 1495,
         img: "M3_E46.jpeg",
-        totalFrames: 119,
-        width: 1920,
-        height: 1080
+        totalFrames: 97,
+        width: 1280,
+        height: 720
     },
     e92: {
         title: "BMW M3 E92",
@@ -48,7 +48,7 @@ const GENERATIONS = {
         acc: 4.4,
         wt: 1655,
         img: "M3_E92.jpeg",
-        totalFrames: 179,
+        totalFrames: 171,
         width: 1280,
         height: 720
     },
@@ -60,9 +60,9 @@ const GENERATIONS = {
         acc: 4.1,
         wt: 1595,
         img: "M3_F80.jpeg",
-        totalFrames: 120,
-        width: 1920,
-        height: 1080
+        totalFrames: 97,
+        width: 1280,
+        height: 720
     },
     g80: {
         title: "BMW M3 G80",
@@ -72,9 +72,9 @@ const GENERATIONS = {
         acc: 3.4,
         wt: 1730,
         img: "M3_G80.jpeg",
-        totalFrames: 180,
-        width: 1920,
-        height: 1080
+        totalFrames: 146,
+        width: 1280,
+        height: 720
     }
 };
 
