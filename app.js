@@ -48,7 +48,7 @@ const GENERATIONS = {
         acc: 4.4,
         wt: 1655,
         img: "M3_E92.jpeg",
-        totalFrames: 143,
+        totalFrames: 179,
         width: 1280,
         height: 720
     },
@@ -88,15 +88,105 @@ const MAX_SPECS = {
 };
 
 // --- Initialization Variables ---
-const caches = {}; // Holds preloaded Image objects for each generation
+const GEN_ORDER = Object.keys(GENERATIONS);
+const caches = {}; // Holds preloaded & decoded Image objects for each generation
 const currentFrameTrackers = {}; // Interpolated current frame index (float) for LERP
 const targetFrameTrackers = {}; // Absolute target frame index (integer) based on scroll
-const initializedCanvases = {}; // Flags to track if canvas sizes have been calculated
+const lastDrawnFrame = {}; // Tracks the last frame index drawn to each canvas
+const lastRequestedFrame = {}; // Tracks the last rounded target frame requested for each canvas
+
+// Cached Canvas & DOM references to eliminate per-frame DOM queries
+const canvasRefs = {};
+const domRefs = {
+    cards: {},
+    titles: {},
+    loaders: {},
+    dots: [],
+    navbar: null
+};
+
+let cachedViewHeight = window.innerHeight;
+let cachedDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+let lastActiveGen = "__init__";
+let lastNavbarScrolled = null;
+
+// --- Priority Concurrency-Limited Frame Loader & Async Decoder ---
+const MAX_CONCURRENT_LOADS = 6;
+let activeLoads = 0;
+const highPriorityQueue = [];
+const normalQueue = [];
+
+function queueFrame(gen, frameIdx, highPriority = false) {
+    const totalFrames = GENERATIONS[gen].totalFrames;
+    if (frameIdx < 0 || frameIdx >= totalFrames) return;
+    if (caches[gen][frameIdx]) return; // Already queued, loading, or ready
+
+    caches[gen][frameIdx] = {
+        image: null,
+        status: "queued"
+    };
+
+    const task = { gen, frameIdx };
+    if (highPriority) {
+        highPriorityQueue.push(task);
+    } else {
+        normalQueue.push(task);
+    }
+    processPreloadQueue();
+}
+
+function processPreloadQueue() {
+    while (activeLoads < MAX_CONCURRENT_LOADS && (highPriorityQueue.length > 0 || normalQueue.length > 0)) {
+        const task = highPriorityQueue.length > 0 ? highPriorityQueue.shift() : normalQueue.shift();
+        if (!task) break;
+
+        const { gen, frameIdx } = task;
+        const entry = caches[gen][frameIdx];
+        if (!entry || entry.status !== "queued") continue;
+
+        entry.status = "loading";
+        activeLoads++;
+
+        const img = new Image();
+        img.decoding = "async";
+        const frameNumStr = String(frameIdx).padStart(3, "0");
+
+        const finishLoad = (status) => {
+            entry.status = status;
+            activeLoads = Math.max(0, activeLoads - 1);
+
+            if (status === "ready") {
+                // If the user is currently near this frame and canvas was showing a fallback, update it
+                const currentRounded = Math.round(currentFrameTrackers[gen]);
+                if (Math.abs(frameIdx - currentRounded) <= 2 && lastDrawnFrame[gen] !== currentRounded) {
+                    drawGenFrame(gen, currentRounded, true);
+                }
+            }
+            processPreloadQueue();
+        };
+
+        img.onload = () => {
+            entry.image = img;
+            // Decode off the main thread before marking ready so ctx.drawImage() never stalls
+            if (typeof img.decode === "function") {
+                img.decode().then(() => finishLoad("ready"), () => finishLoad("ready"));
+            } else {
+                finishLoad("ready");
+            }
+        };
+
+        img.onerror = () => {
+            finishLoad("error");
+        };
+
+        img.src = `frames/${gen}/frame_${frameNumStr}.webp`;
+    }
+}
 
 // --- Main Document Event Listeners and Position Cachers ---
 let sectionPositionsCached = false;
 function cacheSectionPositions() {
-    Object.keys(GENERATIONS).forEach(gen => {
+    GEN_ORDER.forEach(gen => {
         const zone = document.getElementById(gen);
         if (zone) {
             GENERATIONS[gen].offsetTop = zone.offsetTop;
@@ -106,141 +196,230 @@ function cacheSectionPositions() {
     sectionPositionsCached = true;
 }
 
+function cacheDomReferences() {
+    domRefs.navbar = document.getElementById("navbar");
+    domRefs.dots = Array.from(document.querySelectorAll(".side-dot")).map(dot => ({
+        el: dot,
+        gen: dot.dataset.gen,
+        icon: dot.querySelector(".material-symbols-outlined")
+    }));
+
+    GEN_ORDER.forEach(gen => {
+        domRefs.cards[gen] = document.getElementById(`card-${gen}`);
+        domRefs.titles[gen] = document.getElementById(`title-${gen}`);
+        domRefs.loaders[gen] = document.getElementById(`loader-${gen}`);
+
+        const canvas = document.getElementById(`canvas-${gen}`);
+        if (canvas) {
+            canvasRefs[gen] = {
+                canvas,
+                ctx: canvas.getContext("2d", { alpha: false }),
+                width: 0,
+                height: 0
+            };
+        }
+    });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+    cacheDomReferences();
     initNavigationScrolls();
     initTelemetryComparison();
-    
+
     // Initialize image caches and frame trackers for all 6 generations
-    Object.keys(GENERATIONS).forEach(gen => {
+    GEN_ORDER.forEach(gen => {
         caches[gen] = [];
         currentFrameTrackers[gen] = 0;
         targetFrameTrackers[gen] = 0;
-        initializedCanvases[gen] = false;
-        
-        // Speculative preloading: Preload the first 5 frames immediately
-        preloadGenFrames(gen, 0, 5);
+        lastDrawnFrame[gen] = -1;
+        lastRequestedFrame[gen] = -1;
+
+        // Immediately queue frame 0 so every section has an instant poster frame
+        queueFrame(gen, 0, true);
     });
 
-    // Handle canvas resizing and position caching
+    // Queue initial frames & keyframes for the first two generations
+    preloadGenFrames("e30", 0, 20, true);
+    preloadGenKeyframes("e30", 8);
+    preloadGenKeyframes("e36", 12);
+
+    // Handle canvas resizing and position caching (debounced)
+    let resizeTimer = null;
     window.addEventListener("resize", () => {
-        resizeAllCanvases();
-        cacheSectionPositions();
-    });
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            cachedViewHeight = window.innerHeight;
+            cachedDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            resizeAllCanvases();
+            cacheSectionPositions();
+        }, 100);
+    }, { passive: true });
+
     resizeAllCanvases();
     cacheSectionPositions();
 
     // Start high-performance RequestAnimationFrame Loop
     requestAnimationFrame(renderLoop);
-    
+
     // Set up Scroll and Intersection observers
     initScrollObservers();
+
+    // Start gentle background preloading once initial paint settles
+    scheduleBackgroundPreload();
 });
 
 // --- High-Performance LERP Canvas Render Loop ---
 function renderLoop() {
     let activeGen = null;
-    
-    // Perform safety check to ensure positions have been cached
+
     if (!sectionPositionsCached) {
         cacheSectionPositions();
     }
-    
-    Object.keys(GENERATIONS).forEach(gen => {
-        const offsetTop = GENERATIONS[gen].offsetTop;
-        const height = GENERATIONS[gen].offsetHeight;
-        if (offsetTop === undefined || height === undefined) return;
-        
-        const viewHeight = window.innerHeight;
-        const scrollY = window.scrollY;
-        
+
+    const viewHeight = cachedViewHeight;
+    const scrollY = window.scrollY;
+    const midpoint = viewHeight / 2;
+
+    for (let g = 0; g < GEN_ORDER.length; g++) {
+        const gen = GEN_ORDER[g];
+        const genData = GENERATIONS[gen];
+        const offsetTop = genData.offsetTop;
+        const height = genData.offsetHeight;
+        if (offsetTop === undefined || height === undefined) continue;
+
         const rectTop = offsetTop - scrollY;
         const rectBottom = rectTop + height;
-        
+
         // Check if the scroll zone is actively in the viewport
         if (rectTop <= viewHeight && rectBottom >= 0) {
-            // Set active dot only if the section covers the viewport center point
-            const midpoint = viewHeight / 2;
             if (rectTop <= midpoint && rectBottom >= midpoint) {
                 activeGen = gen;
             }
-            
-            // Calculate viewport-relative scroll progress
-            // progress goes from 0 (entering bottom) to 1 (exiting top)
+
+            // Calculate viewport-relative scroll progress (0 entering bottom -> 1 exiting top)
             const enterPoint = viewHeight + height / 2;
             const exitPoint = -height / 2;
             const sectionCenter = rectTop + height / 2;
-            
+
             let scrollProgress = (enterPoint - sectionCenter) / (enterPoint - exitPoint);
-            scrollProgress = Math.max(0, Math.min(1, scrollProgress));
-            
-            // Map scroll progress to a visible viewport window:
-            // The animation remains on the starting frame (frame 0) until the section is 30% visible (scrollProgress = 0.15)
-            // and completes its rotation and morph exactly at the halfway mark for a balanced feel (scrollProgress = 0.50)
+            scrollProgress = scrollProgress < 0 ? 0 : (scrollProgress > 1 ? 1 : scrollProgress);
+
             const startScroll = 0.15;
             const endScroll = 0.50;
             let animProgress = 0;
             if (scrollProgress > startScroll) {
                 animProgress = (scrollProgress - startScroll) / (endScroll - startScroll);
+                if (animProgress > 1) animProgress = 1;
             }
-            animProgress = Math.max(0, Math.min(1, animProgress));
-            
-            const totalFrames = GENERATIONS[gen].totalFrames;
+
+            const totalFrames = genData.totalFrames;
             const targetFrame = Math.floor(animProgress * (totalFrames - 1));
             targetFrameTrackers[gen] = targetFrame;
-            
-            // Core frame cache loader: Load remaining frames once section is in focus
+
+            // Load frames ahead of current scroll target
             ensureGenFramesLoaded(gen, targetFrame);
-            
-            // Fade overlays and float elements in based on viewport progress
+
+            // Lookahead: if halfway through this section, start warming the next generation
+            if (animProgress > 0.45 && g + 1 < GEN_ORDER.length) {
+                preloadGenFrames(GEN_ORDER[g + 1], 0, 20, false);
+            }
+
             updateOverlayStates(gen, scrollProgress);
         } else {
-            // Keep target clamped to boundaries when out of focus
             if (rectTop > viewHeight) {
                 targetFrameTrackers[gen] = 0;
             } else if (rectBottom < 0) {
-                targetFrameTrackers[gen] = GENERATIONS[gen].totalFrames - 1;
+                targetFrameTrackers[gen] = genData.totalFrames - 1;
             }
         }
-        
+
         // Linear Interpolation (LERP) Smoothing: smooths out scrollwheel notches
-        const lerpFactor = 0.35; // Smoothness factor
+        const lerpFactor = 0.35;
         const frameDiff = targetFrameTrackers[gen] - currentFrameTrackers[gen];
-        
+
         if (Math.abs(frameDiff) > 0.05) {
             currentFrameTrackers[gen] += frameDiff * lerpFactor;
-            
-            // Draw current frame on canvas
-            drawGenFrame(gen, Math.round(currentFrameTrackers[gen]));
+            const roundedFrame = Math.round(currentFrameTrackers[gen]);
+            if (roundedFrame !== lastRequestedFrame[gen]) {
+                lastRequestedFrame[gen] = roundedFrame;
+                drawGenFrame(gen, roundedFrame, false);
+            }
         }
-    });
-    
-    // Update active state of fixed Sidebar Navigation Dots
-    updateActiveNavigation(activeGen);
-    
+    }
+
+    // Only touch DOM when active generation or navbar scroll threshold actually changes
+    if (activeGen !== lastActiveGen) {
+        lastActiveGen = activeGen;
+        updateActiveNavigation(activeGen);
+    }
+
+    const isNavbarScrolled = scrollY > 80;
+    if (isNavbarScrolled !== lastNavbarScrolled) {
+        lastNavbarScrolled = isNavbarScrolled;
+        updateNavbarState(isNavbarScrolled);
+    }
+
     requestAnimationFrame(renderLoop);
 }
 
-// --- Dynamic Spec preloader & Cache Manager ---
-function preloadGenFrames(gen, start, count) {
+// --- Dynamic Spec Preloader & Cache Manager ---
+function preloadGenFrames(gen, start, count, highPriority = false) {
     const totalFrames = GENERATIONS[gen].totalFrames;
     const end = Math.min(totalFrames, start + count);
-    
+
     for (let i = start; i < end; i++) {
-        if (!caches[gen][i]) {
-            const img = new Image();
-            const frameNumStr = String(i).padStart(3, '0');
-            img.src = `frames/${gen}/frame_${frameNumStr}.webp`;
-            
-            // Store reference in our cache
-            caches[gen][i] = {
-                image: img,
-                loaded: false
-            };
-            
-            img.onload = () => {
-                caches[gen][i].loaded = true;
-            };
+        queueFrame(gen, i, highPriority);
+    }
+}
+
+function preloadGenKeyframes(gen, step = 10) {
+    const totalFrames = GENERATIONS[gen].totalFrames;
+    for (let i = 0; i < totalFrames; i += step) {
+        queueFrame(gen, i, false);
+    }
+}
+
+function scheduleBackgroundPreload() {
+    let genIdx = 0;
+    let frameIdx = 0;
+    const CHUNK_SIZE = 12;
+
+    const pump = (deadline) => {
+        let count = 0;
+        while (genIdx < GEN_ORDER.length && count < CHUNK_SIZE) {
+            if (deadline && typeof deadline.timeRemaining === "function" && deadline.timeRemaining() < 2) {
+                break;
+            }
+            const gen = GEN_ORDER[genIdx];
+            const total = GENERATIONS[gen].totalFrames;
+            if (frameIdx < total) {
+                // Only add to normalQueue if queue isn't already saturated
+                if (normalQueue.length < 40) {
+                    queueFrame(gen, frameIdx, false);
+                    frameIdx++;
+                    count++;
+                } else {
+                    break;
+                }
+            } else {
+                genIdx++;
+                frameIdx = 0;
+            }
         }
+
+        if (genIdx < GEN_ORDER.length) {
+            if (typeof requestIdleCallback === "function") {
+                requestIdleCallback(pump, { timeout: 500 });
+            } else {
+                setTimeout(() => pump(null), 150);
+            }
+        }
+    };
+
+    if (typeof requestIdleCallback === "function") {
+        requestIdleCallback(pump, { timeout: 1000 });
+    } else {
+        setTimeout(() => pump(null), 500);
     }
 }
 
@@ -248,93 +427,114 @@ function preloadGenFrames(gen, start, count) {
 function ensureGenFramesLoaded(gen, currentTarget) {
     const totalFrames = GENERATIONS[gen].totalFrames;
     const cache = caches[gen];
-    const preloadBuffer = 35; // Preload up to 35 frames ahead
-    
-    // Check if frames in the buffer are loaded
-    let missingFrames = 0;
-    const checkEnd = Math.min(totalFrames, currentTarget + preloadBuffer);
-    
-    for (let i = currentTarget; i < checkEnd; i++) {
-        if (!cache[i] || !cache[i].loaded) {
-            missingFrames++;
+
+    // Queue immediate window around currentTarget with high priority
+    const backStart = Math.max(0, currentTarget - 4);
+    const aheadEnd = Math.min(totalFrames, currentTarget + 28);
+    for (let i = currentTarget; i < aheadEnd; i++) {
+        queueFrame(gen, i, true);
+    }
+    for (let i = currentTarget - 1; i >= backStart; i--) {
+        queueFrame(gen, i, true);
+    }
+
+    // Only show spinner if the current frame and its immediate neighbors (±2) are NOT ready
+    let hasNearbyReady = false;
+    for (let offset = 0; offset <= 2; offset++) {
+        const f1 = cache[currentTarget + offset];
+        const f2 = cache[currentTarget - offset];
+        if ((f1 && f1.status === "ready") || (f2 && f2.status === "ready")) {
+            hasNearbyReady = true;
+            break;
         }
     }
-    
-    // Toggle the preloader overlay based on cache saturation
-    const spinner = document.getElementById(`loader-${gen}`);
+
+    const spinner = domRefs.loaders[gen];
     if (spinner) {
-        if (missingFrames > 5) {
+        if (!hasNearbyReady) {
             spinner.classList.add("visible");
         } else {
             spinner.classList.remove("visible");
         }
     }
-    
-    // Trigger bulk preload request for this chunk
-    preloadGenFrames(gen, currentTarget, preloadBuffer);
 }
 
 // --- Canvas Resizing and High-DPI Rendering ---
 function resizeAllCanvases() {
-    Object.keys(GENERATIONS).forEach(gen => {
-        const canvas = document.getElementById(`canvas-${gen}`);
-        if (!canvas) return;
-        
-        const container = canvas.parentElement;
+    GEN_ORDER.forEach(gen => {
+        const ref = canvasRefs[gen];
+        if (!ref) return;
+
+        const container = ref.canvas.parentElement;
         const width = container.clientWidth;
         const height = container.clientHeight;
-        
-        // High-DPI screen adjustments (Retina/4K)
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        
-        const ctx = canvas.getContext("2d");
-        ctx.scale(dpr, dpr);
-        
-        initializedCanvases[gen] = true;
-        
-        // Force redraw on resize if animation is idle
-        drawGenFrame(gen, Math.round(currentFrameTrackers[gen]));
+
+        ref.width = width;
+        ref.height = height;
+        ref.canvas.width = Math.round(width * cachedDpr);
+        ref.canvas.height = Math.round(height * cachedDpr);
+
+        ref.ctx.setTransform(cachedDpr, 0, 0, cachedDpr, 0, 0);
+
+        // Force redraw on resize
+        drawGenFrame(gen, Math.round(currentFrameTrackers[gen]), true);
     });
 }
 
 // --- Dynamic Drawing logic on HTML5 Canvas ---
-function drawGenFrame(gen, frameIdx) {
-    const canvas = document.getElementById(`canvas-${gen}`);
-    if (!canvas) return;
-    
-    const ctx = canvas.getContext("2d");
-    const imgObj = caches[gen][frameIdx];
-    
-    if (imgObj && imgObj.loaded) {
-        // Draw optimized image onto canvas with cover styling
-        drawImageCover(ctx, imgObj.image, canvas.width / (window.devicePixelRatio || 1), canvas.height / (window.devicePixelRatio || 1));
+function findNearestReadyFrame(cache, frameIdx, totalFrames) {
+    const exact = cache[frameIdx];
+    if (exact && exact.status === "ready") return frameIdx;
+
+    const maxSearch = 30;
+    for (let offset = 1; offset <= maxSearch; offset++) {
+        const prev = frameIdx - offset;
+        if (prev >= 0 && cache[prev] && cache[prev].status === "ready") {
+            return prev;
+        }
+        const next = frameIdx + offset;
+        if (next < totalFrames && cache[next] && cache[next].status === "ready") {
+            return next;
+        }
     }
+    return -1;
+}
+
+function drawGenFrame(gen, frameIdx, force = false) {
+    const ref = canvasRefs[gen];
+    if (!ref || ref.width === 0 || ref.height === 0) return;
+
+    const cache = caches[gen];
+    const totalFrames = GENERATIONS[gen].totalFrames;
+    const readyIdx = findNearestReadyFrame(cache, frameIdx, totalFrames);
+
+    if (readyIdx === -1) return;
+    if (!force && readyIdx === lastDrawnFrame[gen]) return;
+
+    lastDrawnFrame[gen] = readyIdx;
+    drawImageCover(ref.ctx, cache[readyIdx].image, ref.width, ref.height);
 }
 
 // Emulates CSS 'object-fit: cover' inside canvas context
 function drawImageCover(ctx, img, w, h) {
-    const imgWidth = img.width;
-    const imgHeight = img.height;
-    
+    const imgWidth = img.naturalWidth || img.width;
+    const imgHeight = img.naturalHeight || img.height;
+    if (!imgWidth || !imgHeight) return;
+
     const scale = Math.max(w / imgWidth, h / imgHeight);
-    
     const nw = imgWidth * scale;
     const nh = imgHeight * scale;
-    
-    const cx = (w - nw) / 2;
-    const cy = (h - nh) / 2;
-    
-    ctx.clearRect(0, 0, w, h);
+    const cx = (w - nw) * 0.5;
+    const cy = (h - nh) * 0.5;
+
     ctx.drawImage(img, cx, cy, nw, nh);
 }
 
 // --- Telemetry Specs State Overlay Controllers ---
 function updateOverlayStates(gen, progress) {
-    const card = document.getElementById(`card-${gen}`);
-    const title = document.getElementById(`title-${gen}`);
-    
+    const card = domRefs.cards[gen];
+    const title = domRefs.titles[gen];
+
     // Fade in overlays when section is centered in the viewport
     if (progress > 0.20 && progress < 0.80) {
         if (card && !card.classList.contains("visible")) {
@@ -345,7 +545,6 @@ function updateOverlayStates(gen, progress) {
             title.classList.add("visible");
         }
     } else {
-        // Fade out on exit or entrance
         if (card && card.classList.contains("visible")) {
             card.classList.remove("visible");
         }
@@ -432,61 +631,56 @@ function initNavigationScrolls() {
 }
 
 function updateActiveNavigation(activeGen) {
-    const dots = document.querySelectorAll(".side-dot");
-    const navLinks = document.querySelectorAll("#navbar a");
-    
-    dots.forEach(dot => {
-        const icon = dot.querySelector('.material-symbols-outlined');
-        if (!icon) return;
-        
-        if (dot.dataset.gen === (activeGen || "hero")) {
-            dot.classList.add("scale-125");
+    const targetGen = activeGen || "hero";
+    for (let i = 0; i < domRefs.dots.length; i++) {
+        const { el, gen, icon } = domRefs.dots[i];
+        if (!icon) continue;
+
+        if (gen === targetGen) {
+            el.classList.add("scale-125");
             icon.classList.add("text-[#0066b1]");
             icon.classList.remove("text-on-surface-variant/30");
             icon.style.variationSettings = "'FILL' 1";
         } else {
-            dot.classList.remove("scale-125");
+            el.classList.remove("scale-125");
             icon.classList.remove("text-[#0066b1]");
             icon.classList.add("text-on-surface-variant/30");
             icon.style.variationSettings = "'FILL' 0";
         }
-    });
+    }
+}
 
-    // Shrink navbar on scroll
-    const navbar = document.getElementById("navbar");
-    if (navbar) {
-        if (window.scrollY > 80) {
-            navbar.classList.add("bg-black/85");
-            navbar.classList.add("h-16");
-            navbar.classList.remove("h-20");
-        } else {
-            navbar.classList.remove("bg-black/85");
-            navbar.classList.add("h-20");
-            navbar.classList.remove("h-16");
-        }
+function updateNavbarState(isScrolled) {
+    const navbar = domRefs.navbar;
+    if (!navbar) return;
+    if (isScrolled) {
+        navbar.classList.add("bg-black/85", "h-16");
+        navbar.classList.remove("h-20");
+    } else {
+        navbar.classList.remove("bg-black/85", "h-16");
+        navbar.classList.add("h-20");
     }
 }
 
 function initScrollObservers() {
-    // Observer to handle loading state based on general viewport proximity
+    // Observer to warm up frames well before a generation section enters the viewport
     const options = {
         root: null,
-        rootMargin: "300px 0px", // Trigger frame loading slightly before the section scrolls in
+        rootMargin: "800px 0px",
         threshold: 0.01
     };
-    
+
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 const zoneId = entry.target.id;
-                // Preload a small initial chunk (e.g., first 15 frames) to make it ready for scroll entry.
-                // The dynamic scroller's LERP loop will load the rest as needed.
-                preloadGenFrames(zoneId, 5, 15);
+                preloadGenFrames(zoneId, 0, 30, true);
+                preloadGenKeyframes(zoneId, 6);
             }
         });
     }, options);
-    
-    Object.keys(GENERATIONS).forEach(gen => {
+
+    GEN_ORDER.forEach(gen => {
         const zone = document.getElementById(gen);
         if (zone) observer.observe(zone);
     });
