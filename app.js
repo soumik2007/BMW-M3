@@ -125,10 +125,9 @@ function getPreloaderRefs() {
     if (!preloaderRefs) {
         preloaderRefs = {
             root: document.getElementById("m3-preloader"),
-            clipRect: document.getElementById("e30-clip-rect"),
+            car: document.getElementById("m3-car-runner"),
             bar: document.getElementById("m3-loader-bar"),
-            pct: document.getElementById("m3-loader-pct"),
-            count: document.getElementById("m3-loader-count")
+            pct: document.getElementById("m3-loader-pct")
         };
     }
     return preloaderRefs;
@@ -142,10 +141,12 @@ function updatePreloaderUI() {
     const progress = Math.min(1, completedFramesCount / TOTAL_FRAMES_ALL);
     const pct = Math.round(progress * 100);
 
-    if (refs.clipRect) refs.clipRect.setAttribute("width", String(progress * 440));
+    if (refs.car) {
+        refs.car.style.left = `${pct}%`;
+        refs.car.style.transform = `translateX(-${pct}%)`;
+    }
     if (refs.bar) refs.bar.style.width = `${pct}%`;
     if (refs.pct) refs.pct.textContent = String(pct);
-    if (refs.count) refs.count.textContent = `(${completedFramesCount} / ${TOTAL_FRAMES_ALL})`;
 }
 
 function tryDismissPreloader() {
