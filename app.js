@@ -438,24 +438,10 @@ function ensureGenFramesLoaded(gen, currentTarget) {
         queueFrame(gen, i, true);
     }
 
-    // Only show spinner if the current frame and its immediate neighbors (±2) are NOT ready
-    let hasNearbyReady = false;
-    for (let offset = 0; offset <= 2; offset++) {
-        const f1 = cache[currentTarget + offset];
-        const f2 = cache[currentTarget - offset];
-        if ((f1 && f1.status === "ready") || (f2 && f2.status === "ready")) {
-            hasNearbyReady = true;
-            break;
-        }
-    }
-
+    // Ensure spinner stays hidden (nearest-frame fallback handles seamless playback)
     const spinner = domRefs.loaders[gen];
-    if (spinner) {
-        if (!hasNearbyReady) {
-            spinner.classList.add("visible");
-        } else {
-            spinner.classList.remove("visible");
-        }
+    if (spinner && spinner.classList.contains("visible")) {
+        spinner.classList.remove("visible");
     }
 }
 

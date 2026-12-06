@@ -266,23 +266,9 @@
             color: #e5e2e3;
         }
 
-        /* Loading Spinner */
+        /* Loading Spinner (hidden) */
         .loader-spinner {
-            position: absolute;
-            bottom: 40px;
-            right: 80px;
-            z-index: 12;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            background: rgba(0, 0, 0, 0.6);
-            padding: 10px 20px;
-            border-radius: 20px;
-            border: 1px solid rgba(255,255,255,0.08);
-            backdrop-filter: blur(10px);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            pointer-events: none;
+            display: none !important;
         }
 
         .loader-spinner.visible {
