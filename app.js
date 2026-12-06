@@ -111,10 +111,66 @@ let lastActiveGen = "__init__";
 let lastNavbarScrolled = null;
 
 // --- Priority Concurrency-Limited Frame Loader & Async Decoder ---
-const MAX_CONCURRENT_LOADS = 6;
+const MAX_CONCURRENT_LOADS = 10;
+const TOTAL_FRAMES_ALL = GEN_ORDER.reduce((sum, gen) => sum + GENERATIONS[gen].totalFrames, 0);
+let completedFramesCount = 0;
+let windowLoaded = document.readyState === "complete";
+let preloaderDismissed = false;
 let activeLoads = 0;
 const highPriorityQueue = [];
 const normalQueue = [];
+
+let preloaderRefs = null;
+function getPreloaderRefs() {
+    if (!preloaderRefs) {
+        preloaderRefs = {
+            root: document.getElementById("m3-preloader"),
+            clipRect: document.getElementById("e30-clip-rect"),
+            bar: document.getElementById("m3-loader-bar"),
+            pct: document.getElementById("m3-loader-pct"),
+            count: document.getElementById("m3-loader-count")
+        };
+    }
+    return preloaderRefs;
+}
+
+function updatePreloaderUI() {
+    if (preloaderDismissed) return;
+    const refs = getPreloaderRefs();
+    if (!refs.root) return;
+
+    const progress = Math.min(1, completedFramesCount / TOTAL_FRAMES_ALL);
+    const pct = Math.round(progress * 100);
+
+    if (refs.clipRect) refs.clipRect.setAttribute("width", String(progress * 440));
+    if (refs.bar) refs.bar.style.width = `${pct}%`;
+    if (refs.pct) refs.pct.textContent = String(pct);
+    if (refs.count) refs.count.textContent = `(${completedFramesCount} / ${TOTAL_FRAMES_ALL})`;
+}
+
+function tryDismissPreloader() {
+    if (preloaderDismissed) return;
+    if (!windowLoaded || completedFramesCount < TOTAL_FRAMES_ALL) return;
+
+    preloaderDismissed = true;
+    const refs = getPreloaderRefs();
+
+    // Ensure every canvas renders its initial frame before revealing the page
+    GEN_ORDER.forEach(gen => drawGenFrame(gen, Math.round(currentFrameTrackers[gen]), true));
+
+    if (refs.root) {
+        refs.root.classList.add("loaded");
+        setTimeout(() => {
+            refs.root.style.display = "none";
+        }, 650);
+    }
+    document.body.classList.remove("overflow-hidden");
+}
+
+window.addEventListener("load", () => {
+    windowLoaded = true;
+    tryDismissPreloader();
+});
 
 function queueFrame(gen, frameIdx, highPriority = false) {
     const totalFrames = GENERATIONS[gen].totalFrames;
@@ -154,6 +210,9 @@ function processPreloadQueue() {
         const finishLoad = (status) => {
             entry.status = status;
             activeLoads = Math.max(0, activeLoads - 1);
+            completedFramesCount++;
+
+            updatePreloaderUI();
 
             if (status === "ready") {
                 // If the user is currently near this frame and canvas was showing a fallback, update it
@@ -162,6 +221,11 @@ function processPreloadQueue() {
                     drawGenFrame(gen, currentRounded, true);
                 }
             }
+
+            if (completedFramesCount >= TOTAL_FRAMES_ALL) {
+                tryDismissPreloader();
+            }
+
             processPreloadQueue();
         };
 
@@ -380,47 +444,13 @@ function preloadGenKeyframes(gen, step = 10) {
 }
 
 function scheduleBackgroundPreload() {
-    let genIdx = 0;
-    let frameIdx = 0;
-    const CHUNK_SIZE = 12;
-
-    const pump = (deadline) => {
-        let count = 0;
-        while (genIdx < GEN_ORDER.length && count < CHUNK_SIZE) {
-            if (deadline && typeof deadline.timeRemaining === "function" && deadline.timeRemaining() < 2) {
-                break;
-            }
-            const gen = GEN_ORDER[genIdx];
-            const total = GENERATIONS[gen].totalFrames;
-            if (frameIdx < total) {
-                // Only add to normalQueue if queue isn't already saturated
-                if (normalQueue.length < 40) {
-                    queueFrame(gen, frameIdx, false);
-                    frameIdx++;
-                    count++;
-                } else {
-                    break;
-                }
-            } else {
-                genIdx++;
-                frameIdx = 0;
-            }
+    // Queue all remaining frames immediately so the E30 preloader finishes as fast as possible
+    GEN_ORDER.forEach(gen => {
+        const total = GENERATIONS[gen].totalFrames;
+        for (let i = 0; i < total; i++) {
+            queueFrame(gen, i, false);
         }
-
-        if (genIdx < GEN_ORDER.length) {
-            if (typeof requestIdleCallback === "function") {
-                requestIdleCallback(pump, { timeout: 500 });
-            } else {
-                setTimeout(() => pump(null), 150);
-            }
-        }
-    };
-
-    if (typeof requestIdleCallback === "function") {
-        requestIdleCallback(pump, { timeout: 1000 });
-    } else {
-        setTimeout(() => pump(null), 500);
-    }
+    });
 }
 
 // Speculative frame chunk preloading based on current scroll target

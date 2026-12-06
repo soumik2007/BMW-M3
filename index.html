@@ -401,9 +401,133 @@
             color: #e5e2e3;
             border-color: rgba(255,255,255,0.3);
         }
+
+        /* Fullscreen E30 M3 Preloader */
+        #m3-preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at 50% 45%, #0b111a 0%, #000000 70%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s ease;
+        }
+        #m3-preloader.loaded {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        @keyframes m3-wheel-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .m3-wheel-spokes {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: m3-wheel-spin 1.8s linear infinite;
+        }
     </style>
 </head>
-<body class="bg-black selection:bg-primary selection:text-white">
+<body class="bg-black selection:bg-primary selection:text-white overflow-hidden">
+
+    <!-- Fullscreen E30 M3 Side Profile Preloader -->
+    <div id="m3-preloader" aria-live="polite" aria-label="Loading BMW M3 Archive">
+        <div class="w-full max-w-md flex flex-col items-center">
+            <!-- BMW E30 M3 (1986) Side Profile SVG -->
+            <svg viewBox="0 0 440 155" class="w-full h-auto mb-6 drop-shadow-[0_0_24px_rgba(0,102,177,0.22)]" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <clipPath id="e30-progress-clip">
+                        <rect id="e30-clip-rect" x="0" y="0" width="0" height="155"/>
+                    </clipPath>
+                    <linearGradient id="m3-body-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#0066b1"/>
+                        <stop offset="60%" stop-color="#4ea8ff"/>
+                        <stop offset="100%" stop-color="#e5e2e3"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Ground shadow line -->
+                <line x1="26" y1="138" x2="416" y2="138" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+
+                <!-- Dim Base Wireframe (E30 M3 Side Profile) -->
+                <g stroke="rgba(255,255,255,0.16)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="rgba(255,255,255,0.02)">
+                    <!-- Signature E30 M3 Rear Wing -->
+                    <path d="M40 58 L80 56 L82 61 L42 63 Z"/>
+                    <line x1="56" y1="62" x2="54" y2="74"/>
+                    <line x1="68" y1="62" x2="66" y2="74"/>
+                    <!-- Main Body Silhouette -->
+                    <path d="M46 74 L106 74 L148 42 L248 42 L296 72 L392 76 L396 86 L402 106 L406 113 L398 117 L367 117 A29 29 0 0 0 309 117 L141 117 A29 29 0 0 0 83 117 L48 113 L44 96 L46 74 Z"/>
+                    <!-- Boxy Fender Flares & Beltline -->
+                    <path d="M77 115 A35 35 0 0 1 147 115" fill="none"/>
+                    <path d="M303 115 A35 35 0 0 1 373 115" fill="none"/>
+                    <line x1="46" y1="89" x2="394" y2="89"/>
+                    <!-- Greenhouse / Windows with Hofmeister Kink -->
+                    <path d="M122 72 L152 47 L206 47 L206 72 Z"/>
+                    <path d="M214 47 L244 47 L286 72 L214 72 Z"/>
+                    <!-- Rear Wheel -->
+                    <circle cx="112" cy="115" r="23"/>
+                    <circle cx="112" cy="115" r="15"/>
+                    <!-- Front Wheel -->
+                    <circle cx="338" cy="115" r="23"/>
+                    <circle cx="338" cy="115" r="15"/>
+                </g>
+
+                <!-- Illuminated Progress Layer (Revealed left-to-right as frames load) -->
+                <g clip-path="url(#e30-progress-clip)" stroke="url(#m3-body-grad)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="rgba(0, 102, 177, 0.14)">
+                    <!-- Signature E30 M3 Rear Wing -->
+                    <path d="M40 58 L80 56 L82 61 L42 63 Z" fill="rgba(227, 6, 19, 0.45)" stroke="#e30613"/>
+                    <line x1="56" y1="62" x2="54" y2="74"/>
+                    <line x1="68" y1="62" x2="66" y2="74"/>
+                    <!-- Main Body Silhouette -->
+                    <path d="M46 74 L106 74 L148 42 L248 42 L296 72 L392 76 L396 86 L402 106 L406 113 L398 117 L367 117 A29 29 0 0 0 309 117 L141 117 A29 29 0 0 0 83 117 L48 113 L44 96 L46 74 Z"/>
+                    <!-- Boxy Fender Flares & Beltline -->
+                    <path d="M77 115 A35 35 0 0 1 147 115" fill="none"/>
+                    <path d="M303 115 A35 35 0 0 1 373 115" fill="none"/>
+                    <line x1="46" y1="89" x2="394" y2="89" stroke="#e5e2e3" stroke-width="1.2"/>
+                    <!-- Headlight & Taillight Accents -->
+                    <rect x="387" y="79" width="8" height="6" rx="1" fill="#e5e2e3" stroke="none"/>
+                    <rect x="45" y="79" width="6" height="7" rx="1" fill="#e30613" stroke="none"/>
+                    <!-- Greenhouse / Windows -->
+                    <path d="M122 72 L152 47 L206 47 L206 72 Z" fill="rgba(161, 201, 255, 0.12)"/>
+                    <path d="M214 47 L244 47 L286 72 L214 72 Z" fill="rgba(161, 201, 255, 0.12)"/>
+                    <!-- Rear Wheel (BBS Cross-Spoke) -->
+                    <circle cx="112" cy="115" r="23" fill="#050505" stroke="#e5e2e3" stroke-width="1.6"/>
+                    <g class="m3-wheel-spokes" stroke="#c1c7d3" stroke-width="1">
+                        <circle cx="112" cy="115" r="15" fill="none"/>
+                        <line x1="112" y1="100" x2="112" y2="130"/>
+                        <line x1="97" y1="115" x2="127" y2="115"/>
+                        <line x1="101.4" y1="104.4" x2="122.6" y2="125.6"/>
+                        <line x1="122.6" y1="104.4" x2="101.4" y2="125.6"/>
+                        <circle cx="112" cy="115" r="3.5" fill="#0066b1" stroke="none"/>
+                    </g>
+                    <!-- Front Wheel (BBS Cross-Spoke) -->
+                    <circle cx="338" cy="115" r="23" fill="#050505" stroke="#e5e2e3" stroke-width="1.6"/>
+                    <g class="m3-wheel-spokes" stroke="#c1c7d3" stroke-width="1">
+                        <circle cx="338" cy="115" r="15" fill="none"/>
+                        <line x1="338" y1="100" x2="338" y2="130"/>
+                        <line x1="323" y1="115" x2="353" y2="115"/>
+                        <line x1="327.4" y1="104.4" x2="348.6" y2="125.6"/>
+                        <line x1="348.6" y1="104.4" x2="327.4" y2="125.6"/>
+                        <circle cx="338" cy="115" r="3.5" fill="#0066b1" stroke="none"/>
+                    </g>
+                </g>
+            </svg>
+
+            <!-- M-Stripe Progress Bar -->
+            <div class="w-full h-[3px] bg-white/10 rounded-full overflow-hidden mb-4">
+                <div id="m3-loader-bar" class="h-full w-0 transition-[width] duration-150 ease-out" style="background: linear-gradient(90deg, #0066b1 0%, #2f1a7f 55%, #e30613 100%);"></div>
+            </div>
+
+            <!-- Telemetry Status -->
+            <div class="w-full flex items-center justify-between font-mono text-[11px] tracking-widest uppercase">
+                <span class="text-on-surface-variant/80">INITIALIZING M3 ARCHIVE</span>
+                <span class="text-[#0066b1] font-semibold"><span id="m3-loader-pct">0</span>% <span class="text-on-surface-variant/50 ml-1" id="m3-loader-count">(0 / 705)</span></span>
+            </div>
+        </div>
+    </div>
 
     <!-- Top Navigation Bar -->
     <nav class="fixed top-0 w-full bg-[#131314]/15 backdrop-blur-xl border-b border-white/10 z-50 flex justify-between items-center px-3 md:px-16 h-20 transition-all duration-500" id="navbar">
