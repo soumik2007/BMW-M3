@@ -429,6 +429,15 @@
             transform-origin: center;
             animation: m3-wheel-spin 1.8s linear infinite;
         }
+        @keyframes m3-dot-blink {
+            0%, 20% { opacity: 0.15; }
+            50%, 100% { opacity: 1; }
+        }
+        .m3-dots span {
+            animation: m3-dot-blink 1.2s infinite;
+        }
+        .m3-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .m3-dots span:nth-child(3) { animation-delay: 0.4s; }
     </style>
 </head>
 <body class="bg-black selection:bg-primary selection:text-white overflow-hidden">
@@ -510,7 +519,7 @@
 
             <!-- Status & Percentage -->
             <div class="w-full flex items-center justify-between font-mono tracking-[0.18em] uppercase mt-1">
-                <span class="text-[11px] text-[#9ca3af]">LOADING SHOWROOM</span>
+                <span class="text-[11px] text-[#9ca3af]">LOADING<span class="m3-dots"><span>.</span><span>.</span><span>.</span></span></span>
                 <span class="text-sm font-bold text-[#e5e2e3] tabular-nums"><span id="m3-loader-pct">0</span>%</span>
             </div>
         </div>
