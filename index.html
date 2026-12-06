@@ -436,6 +436,13 @@
     <!-- Fullscreen E30 M3 Side Profile Preloader -->
     <div id="m3-preloader" aria-live="polite" aria-label="Loading BMW M3 Archive">
         <div class="w-full max-w-md flex flex-col items-center">
+            <!-- Brand Title -->
+            <div class="text-center mb-2">
+                <div class="font-bold text-2xl md:text-3xl tracking-tighter text-[#e5e2e3]" style="font-family: 'Metropolis', sans-serif;">
+                    M3 <span class="text-[#0066b1]">EVOLUTION</span>
+                </div>
+            </div>
+
             <!-- Track + Moving Solid-Red E30 M3 Car -->
             <div class="relative w-full pt-12 pb-1 mb-4">
                 <!-- Small Solid-Red BMW E30 M3 Side Profile driving left -> right -->
@@ -501,10 +508,10 @@
                 </div>
             </div>
 
-            <!-- Telemetry Status (Percentage Only) -->
-            <div class="w-full flex items-center justify-between font-mono text-[11px] tracking-widest uppercase">
-                <span class="text-on-surface-variant/80">INITIALIZING M3 ARCHIVE</span>
-                <span class="text-[#e30613] font-semibold"><span id="m3-loader-pct">0</span>%</span>
+            <!-- Status & Percentage -->
+            <div class="w-full flex items-center justify-between font-mono tracking-[0.18em] uppercase mt-1">
+                <span class="text-[11px] text-[#9ca3af]">LOADING SHOWROOM</span>
+                <span class="text-sm font-bold text-[#e5e2e3] tabular-nums"><span id="m3-loader-pct">0</span>%</span>
             </div>
         </div>
     </div>
