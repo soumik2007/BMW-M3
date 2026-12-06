@@ -207,7 +207,10 @@ function processPreloadQueue() {
         img.decoding = "async";
         const frameNumStr = String(frameIdx).padStart(3, "0");
 
+        let loadDone = false;
         const finishLoad = (status) => {
+            if (loadDone) return;
+            loadDone = true;
             entry.status = status;
             activeLoads = Math.max(0, activeLoads - 1);
             completedFramesCount++;
@@ -231,9 +234,12 @@ function processPreloadQueue() {
 
         img.onload = () => {
             entry.image = img;
-            // Decode off the main thread before marking ready so ctx.drawImage() never stalls
+            // Decode off the main thread before marking ready (with 2s safety timeout)
             if (typeof img.decode === "function") {
-                img.decode().then(() => finishLoad("ready"), () => finishLoad("ready"));
+                Promise.race([
+                    img.decode(),
+                    new Promise(resolve => setTimeout(resolve, 2000))
+                ]).then(() => finishLoad("ready"), () => finishLoad("ready"));
             } else {
                 finishLoad("ready");
             }
